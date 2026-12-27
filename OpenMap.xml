@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Forms>
+    <!-- Main OpenMap window built with authentic WildStar BK3 Metal & Holo UI chrome -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="180" TAnchorPoint="0" TAnchorOffset="80" RAnchorPoint="0" RAnchorOffset="1380" BAnchorPoint="0" BAnchorOffset="860" RelativeToClient="1" Font="Default" Text="" Template="HoloWindowSound" Name="OpenMapMain" Border="0" Picture="1" Sprite="BasicSprites:BlackFill" SwallowMouseClicks="1" InterruptControl="1" Moveable="1" Escapable="1" Overlapped="1" Sizable="1" BGColor="ff040c16" TextColor="ffffffff" TooltipType="OnCursor">
+        <Event Name="WindowMove" Function="OnWindowMoveEnd"/>
+        <Event Name="WindowSizeChanged" Function="OnWindowResize"/>
+        <Event Name="WindowClosed" Function="OnCloseBtn"/>
+        <Event Name="MouseWheel" Function="OnCanvasMouseWheel"/>
+
+        <!-- Outer native WildStar holographic window framing -->
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="-18" TAnchorPoint="0" TAnchorOffset="-18" RAnchorPoint="1" RAnchorOffset="18" BAnchorPoint="1" BAnchorOffset="18" RelativeToClient="1" Name="FrameBorder" Sprite="BK3:UI_BK3_Holo_Framing_2" Picture="1" IgnoreMouse="1" NoClip="1" BGColor="ffffffff"/>
+
+        <!-- Authentic WildStar Metal Title Bar (super clean: Title, Search, +, GPS, -, Max, Close) -->
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="56" RelativeToClient="1" Name="TopBar" Sprite="BK3:UI_BK3_Metal_Inset_Block2" Picture="1" SwallowMouseClicks="1" InterruptControl="1" NewWindowDepth="4">
+            <Event Name="MouseWheel" Function="OnCanvasMouseWheel"/>
+            <Event Name="MouseButtonDown" Function="OnTopBarMouseDown"/>
+
+            <!-- Map Icon + Title -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="12" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="0" RAnchorOffset="46" BAnchorPoint="0" BAnchorOffset="44" Name="TitleIcon" Sprite="WSMap_Icon" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="50" TAnchorPoint="0" TAnchorOffset="8" RAnchorPoint="0" RAnchorOffset="290" BAnchorPoint="1" BAnchorOffset="-8" Name="TitleText" Font="CRB_HeaderSmall" Text="WSMap — Planet Nexus" TextColor="UI_WindowTitleYellow" DT_VCENTER="1" IgnoreMouse="1"/>
+
+            <!-- Native WildStar Holo InputBox Search (wide & clean!) -->
+            <Control Class="EditBox" LAnchorPoint="0" LAnchorOffset="295" TAnchorPoint="0" TAnchorOffset="12" RAnchorPoint="1" RAnchorOffset="-236" BAnchorPoint="1" BAnchorOffset="-12" Name="SearchInput" Template="Holo_InputBox" UseTemplateBG="1" Font="CRB_InterfaceMedium" TextColor="UI_TextHoloBody" Prompt="Search zones, dungeons, taxis..." PromptColor="ff7ca0b8" Border="1" MaxTextLength="64" DT_VCENTER="1">
+                <Event Name="EditBoxChanged" Function="OnSearchChanged"/>
+            </Control>
+
+            <!-- Authentic Carbine Zoom / GPS / Max / Close controls -->
+            <Control Class="Button" Base="btnZoomIn" Font="Default" ButtonType="PushButton" LAnchorPoint="1" LAnchorOffset="-226" TAnchorPoint="0" TAnchorOffset="12" RAnchorPoint="1" RAnchorOffset="-194" BAnchorPoint="0" BAnchorOffset="44" Name="BtnZoomInTop" TestAlpha="1" Tooltip="Zoom In" TooltipType="OnCursor">
+                <Event Name="ButtonSignal" Function="OnBtnZoomIn"/>
+            </Control>
+            <Control Class="Button" Base="bk3:btnMetal_GPS" Font="Thick" ButtonType="PushButton" LAnchorPoint="1" LAnchorOffset="-192" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="1" RAnchorOffset="-156" BAnchorPoint="0" BAnchorOffset="46" Name="BtnFindMe" TestAlpha="1" Tooltip="Find Me" TooltipType="OnCursor">
+                <Event Name="ButtonSignal" Function="OnBtnFindMe"/>
+            </Control>
+            <Control Class="Button" Base="btnZoomOut" Font="Default" ButtonType="PushButton" LAnchorPoint="1" LAnchorOffset="-154" TAnchorPoint="0" TAnchorOffset="12" RAnchorPoint="1" RAnchorOffset="-122" BAnchorPoint="0" BAnchorOffset="44" Name="BtnZoomOutTop" TestAlpha="1" Tooltip="Zoom Out" TooltipType="OnCursor">
+                <Event Name="ButtonSignal" Function="OnBtnZoomOut"/>
+            </Control>
+            <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-116" TAnchorPoint="0" TAnchorOffset="11" RAnchorPoint="1" RAnchorOffset="-54" BAnchorPoint="1" BAnchorOffset="-11" Name="BtnFullscreen" Font="CRB_InterfaceSmall_B" Text="Max" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" WindowSoundTemplate="PushbuttonDigi02" DT_CENTER="1" DT_VCENTER="1" Tooltip="Fullscreen / Window">
+                <Event Name="ButtonSignal" Function="OnBtnFullscreen"/>
+            </Control>
+            <Control Class="Button" Base="BK3:btnHolo_Close" LAnchorPoint="1" LAnchorOffset="-50" TAnchorPoint="0" TAnchorOffset="6" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="0" BAnchorOffset="50" Name="BtnClose" WindowSoundTemplate="CloseWindowPhys" Tooltip="Close">
+                <Event Name="ButtonSignal" Function="OnCloseBtn"/>
+            </Control>
+        </Control>
+
+        <!-- Seamless Map Canvas Viewport (swallows mouse clicks & mouse wheel!) -->
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="56" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="-38" Name="MapCanvas" BGColor="ff040c16" Picture="1" ClipWindow="1" SwallowMouseClicks="1" InterruptControl="1" IgnoreMouse="0" VScroll="0" HScroll="0">
+            <Event Name="MouseWheel" Function="OnCanvasMouseWheel"/>
+            <Event Name="MouseButtonDown" Function="OnCanvasMouseButtonDown"/>
+            <Event Name="MouseButtonUp" Function="OnCanvasMouseButtonUp"/>
+            <Event Name="MouseMove" Function="OnCanvasMouseMove"/>
+
+            <!-- Fast dynamic overlay layer (waypoint pulse, edge arrow, hover box, routes, player arrow) -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="OverlayLayer" IgnoreMouse="1" ClipWindow="1"/>
+
+            <!-- Pooled clickable native WildStar map markers layer -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="MarkerLayer" IgnoreMouse="1" ClipWindow="1">
+                <Event Name="MouseWheel" Function="OnCanvasMouseWheel"/>
+            </Control>
+        </Control>
+
+        <!-- Carbine gradient drop shadow beneath top bar -->
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="54" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="0" BAnchorOffset="84" Name="TopGradientShade" Sprite="BK3:UI_BK3_GradientShade" Picture="1" IgnoreMouse="1"/>
+
+        <!-- Right-edge docked vertical Rail (ONLY essential actions; ALL icons as sibling overlays with NewWindowDepth=10 so never hidden!) -->
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-54" TAnchorPoint="0" TAnchorOffset="62" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="0" BAnchorOffset="368" Name="EdgeRail" BGColor="f0051220" Picture="1" Sprite="BK3:UI_BK3_Metal_Inset_SharpCorner" SwallowMouseClicks="1" InterruptControl="1" NewWindowDepth="8">
+            <Event Name="MouseWheel" Function="OnCanvasMouseWheel"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="6" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="-72" Name="RailBody" IgnoreMouse="0" VScroll="0" HScroll="0">
+                <!-- Essential Navigation -->
+                <Control Class="Button" Base="BK3:btnHolo_Blue_Med_Circle" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="0" RAnchorOffset="42" BAnchorPoint="0" BAnchorOffset="40" Name="RailBtnWorld" Tooltip="World Map (Planet Nexus)" TooltipType="OnCursor" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnRailAction"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="12" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="0" RAnchorOffset="36" BAnchorPoint="0" BAnchorOffset="34" Sprite="WSMap_Icon" Picture="1" IgnoreMouse="1" NewWindowDepth="10"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_Blue_Med_Circle" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="46" RAnchorPoint="0" RAnchorOffset="42" BAnchorPoint="0" BAnchorOffset="82" Name="RailBtnFindMe" Tooltip="Find Me &amp; Follow Player (Middle-Click)" TooltipType="OnCursor" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnRailAction"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="54" RAnchorPoint="0" RAnchorOffset="34" BAnchorPoint="0" BAnchorOffset="74" Sprite="OM_PlayerArrow" Picture="1" IgnoreMouse="1" NewWindowDepth="10"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_Blue_Med_Circle" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="88" RAnchorPoint="0" RAnchorOffset="42" BAnchorPoint="0" BAnchorOffset="124" Name="RailBtnPin" Tooltip="Drop Pin (Ctrl+Click)" TooltipType="OnCursor" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnRailAction"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="96" RAnchorPoint="0" RAnchorOffset="34" BAnchorPoint="0" BAnchorOffset="116" Sprite="IconSprites:Icon_MapNode_Map_NavPoint" Picture="1" IgnoreMouse="1" NewWindowDepth="10"/>
+
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="131" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="0" BAnchorOffset="132" BGColor="663be0ff" Picture="1" IgnoreMouse="1"/>
+
+                <!-- Essential Quick Tool (ButtonType="Check" MUST bind ButtonCheck + ButtonUncheck in WildStar!) -->
+                <Control Class="Button" Base="BK3:btnHolo_Blue_Med_Circle" ButtonType="Check" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="139" RAnchorPoint="0" RAnchorOffset="42" BAnchorPoint="0" BAnchorOffset="175" Name="RailBtnFog" Tooltip="Toggle Fog of War (discovered zones only)" TooltipType="OnCursor" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonCheck" Function="OnRailAction"/><Event Name="ButtonUncheck" Function="OnRailAction"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="147" RAnchorPoint="0" RAnchorOffset="34" BAnchorPoint="0" BAnchorOffset="167" Sprite="CRB_MinimapSprites:sprMM_EldanGateInactive" Picture="1" IgnoreMouse="1" NewWindowDepth="10"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_Blue_Med_Circle" ButtonType="Check" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="181" RAnchorPoint="0" RAnchorOffset="42" BAnchorPoint="0" BAnchorOffset="217" Name="RailBtnCaves" Tooltip="Show / Hide Cave &amp; Interior Map Displays" TooltipType="OnCursor" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonCheck" Function="OnRailAction"/><Event Name="ButtonUncheck" Function="OnRailAction"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="189" RAnchorPoint="0" RAnchorOffset="34" BAnchorPoint="0" BAnchorOffset="209" Sprite="IconSprites:Icon_MapNode_Map_Gate" Picture="1" IgnoreMouse="1" NewWindowDepth="10"/>
+            </Control>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="8" TAnchorPoint="1" TAnchorOffset="-69" RAnchorPoint="1" RAnchorOffset="-8" BAnchorPoint="1" BAnchorOffset="-68" BGColor="883be0ff" Picture="1" IgnoreMouse="1"/>
+            <!-- Native WildStar Collapse/Expand button -->
+            <Control Class="Button" Base="BK3:btnHolo_ExpandCollapseSmall" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="1" TAnchorOffset="-64" RAnchorPoint="0" RAnchorOffset="38" BAnchorPoint="1" BAnchorOffset="-36" Name="RailToggleBtn" Tooltip="Collapse Rail" TooltipType="OnCursor" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnRailToggle"/></Control>
+            <!-- Native WildStar Metal Gear Options Menu button -->
+            <Control Class="Button" Base="BK3:btnMetal_GearExpanderOptions" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="1" TAnchorOffset="-34" RAnchorPoint="0" RAnchorOffset="38" BAnchorPoint="1" BAnchorOffset="-6" Name="RailBtnMenu" Tooltip="WSMap Menu &amp; All Settings" TooltipType="OnCursor" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnRailAction"/></Control>
+        </Control>
+
+        <!-- Bottom-right Collectibles & Zone Progress button (100% opaque high-contrast frame!) -->
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-182" TAnchorPoint="1" TAnchorOffset="-82" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="-44" Name="BtnProgressBack" Sprite="BasicSprites:BlackFill" BGColor="ff091b2b" Picture="1" IgnoreMouse="1" Overlapped="1" NewWindowDepth="10">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="2" BGColor="ffffd166" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="1" TAnchorOffset="-2" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" BGColor="ffffd166" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="2" BAnchorPoint="1" BAnchorOffset="0" BGColor="ffffd166" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-2" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" BGColor="ffffd166" Picture="1" IgnoreMouse="1"/>
+        </Control>
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-180" TAnchorPoint="1" TAnchorOffset="-80" RAnchorPoint="1" RAnchorOffset="-12" BAnchorPoint="1" BAnchorOffset="-46" Name="BtnProgress" Font="CRB_InterfaceMedium_B" Text="    Progress" NormalTextColor="ffffe066" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" WindowSoundTemplate="PushbuttonDigi02" DT_CENTER="1" DT_VCENTER="1" Tooltip="Collection &amp; Zone Progress (Datacubes, Challenges, Bosses, Events, Taxis)" TooltipType="OnCursor" Overlapped="1" NewWindowDepth="11">
+            <Event Name="ButtonSignal" Function="OnBtnProgress"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-172" TAnchorPoint="1" TAnchorOffset="-74" RAnchorPoint="1" RAnchorOffset="-150" BAnchorPoint="1" BAnchorOffset="-52" Sprite="CRB_MinimapSprites:sprMM_EldanStone" Picture="1" IgnoreMouse="1" Overlapped="1" NewWindowDepth="12"/>
+
+        <!-- Bottom Status & Authentic Metal Coordinates Bar -->
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="1" TAnchorOffset="-38" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="BottomBar" Sprite="BK3:UI_BK3_Metal_Inset_Block2" Picture="1" SwallowMouseClicks="1" InterruptControl="1">
+            <Event Name="MouseWheel" Function="OnCanvasMouseWheel"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="0" RAnchorOffset="510" BAnchorPoint="1" BAnchorOffset="-4" Name="HintLabel" Font="CRB_InterfaceSmall_B" Text="Wheel: Zoom | Drag: Pan | Ctrl+Click: Pin | Mid-Click: Find Me | Right-Click: Zoom Out" TextColor="ffffd166" DT_VCENTER="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="495" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-475" BAnchorPoint="1" BAnchorOffset="-4" Name="StatusLabel" Font="CRB_InterfaceSmall_B" Text="" TextColor="UI_WindowTitleYellow" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-470" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="-4" Name="CoordsLabel" Sprite="BK3:UI_BK3_Metal_Inset_SharpCorner" Picture="1" Font="CRB_InterfaceSmall_B" Text="" TextColor="UI_TextMetalBodyHighlight" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1"/>
+        </Control>
+
+        <!-- OpenMap Quick Menu + Settings Sub-Menu Drawer (opaque dark backing + always on top!) -->
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-388" TAnchorPoint="0" TAnchorOffset="62" RAnchorPoint="1" RAnchorOffset="-58" BAnchorPoint="1" BAnchorOffset="-44" Name="MenuDrawer" Sprite="BasicSprites:BlackFill" BGColor="f2051220" Picture="1" Visible="0" SwallowMouseClicks="1" InterruptControl="1" Overlapped="1" NewWindowDepth="12">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="-12" TAnchorPoint="0" TAnchorOffset="-12" RAnchorPoint="1" RAnchorOffset="12" BAnchorPoint="1" BAnchorOffset="12" Name="MenuFrame" Sprite="BK3:UI_BK3_Holo_Framing_2" Picture="1" IgnoreMouse="1" NoClip="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="12" TAnchorPoint="0" TAnchorOffset="8" RAnchorPoint="1" RAnchorOffset="-42" BAnchorPoint="0" BAnchorOffset="30" Name="MenuHeader" Font="CRB_InterfaceMedium_BB" Text="WSMap" TextColor="UI_WindowTitleYellow" DT_VCENTER="1" IgnoreMouse="1"/>
+            <Control Class="Button" Base="BK3:btnHolo_Close" LAnchorPoint="1" LAnchorOffset="-36" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="0" BAnchorOffset="34" Name="MenuCloseBtn" WindowSoundTemplate="CloseWindowPhys"><Event Name="ButtonSignal" Function="OnBtnMenu"/></Control>
+            <!-- Sub-menu tabs (shown only when "Alle Einstellungen..." is open!) -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="8" TAnchorPoint="0" TAnchorOffset="32" RAnchorPoint="1" RAnchorOffset="-8" BAnchorPoint="0" BAnchorOffset="64" Name="SubTabBar" Visible="0">
+                <Control Class="Button" Base="BK3:btnMetal_TabMainLeft" ButtonType="Check" RadioGroup="OMMenuTabs" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0.333" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="TabMap" Font="CRB_InterfaceSmall_B" Text="Karte" DT_CENTER="1" DT_VCENTER="1" NormalTextColor="ffd7d7d7" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonCheck" Function="OnMenuTab"/><Event Name="ButtonSignal" Function="OnMenuTab"/></Control>
+                <Control Class="Button" Base="BK3:btnMetal_TabMainMid" ButtonType="Check" RadioGroup="OMMenuTabs" LAnchorPoint="0.333" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0.666" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="TabLook" Font="CRB_InterfaceSmall_B" Text="Optik" DT_CENTER="1" DT_VCENTER="1" NormalTextColor="ffd7d7d7" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonCheck" Function="OnMenuTab"/><Event Name="ButtonSignal" Function="OnMenuTab"/></Control>
+                <Control Class="Button" Base="BK3:btnMetal_TabMainRight" ButtonType="Check" RadioGroup="OMMenuTabs" LAnchorPoint="0.666" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="TabMore" Font="CRB_InterfaceSmall_B" Text="Mehr" DT_CENTER="1" DT_VCENTER="1" NormalTextColor="ffd7d7d7" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonCheck" Function="OnMenuTab"/><Event Name="ButtonSignal" Function="OnMenuTab"/></Control>
+            </Control>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="34" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="-46" Name="MenuList" VScroll="1" AutoHideScroll="1"/>
+            <!-- Bottom Sub-Menu button ("Alle Einstellungen..." / "< Schnellmenü") -->
+            <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="1" TAnchorOffset="-40" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="-10" Name="BtnSubMenuFooter" Font="CRB_InterfaceSmall_B" Text="All Settings..." NormalTextColor="UI_WindowTitleYellow" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02">
+                <Event Name="ButtonSignal" Function="OnSubMenuFooterClick"/>
+            </Control>
+        </Control>
+
+        <!-- Search Results Dropdown (native WildStar Holo inset!) -->
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="295" TAnchorPoint="0" TAnchorOffset="54" RAnchorPoint="1" RAnchorOffset="-236" BAnchorPoint="0" BAnchorOffset="374" Name="SearchResults" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" Visible="0" SwallowMouseClicks="1" InterruptControl="1" NewWindowDepth="9">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="6" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="1" BAnchorOffset="-6" Name="SearchList" VScroll="1" AutoHideScroll="1"/>
+        </Control>
+
+        <!-- Interior Map Overlay (renders ALL 477+ dungeon/raid/adventure/shiphand/cave 2048x2048 maps directly via SpriteXML!) -->
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="56" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="-38" Name="InteriorOverlay" BGColor="ff050f1a" Picture="1" Visible="0" SwallowMouseClicks="1" InterruptControl="1" NewWindowDepth="6">
+            <Event Name="MouseButtonDown" Function="OnInteriorMouseDown"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="44" Name="InteriorHeader" Sprite="BK3:UI_BK3_Holo_InsetHeaderThin" Picture="1" NewWindowDepth="7">
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="6" RAnchorPoint="0" RAnchorOffset="146" BAnchorPoint="1" BAnchorOffset="-6" Name="BtnBackWorld" Font="CRB_InterfaceMedium_B" Text="&lt; BACK" NormalTextColor="ffffe066" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02">
+                    <Event Name="ButtonSignal" Function="OnBtnBackWorld"/>
+                </Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="156" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="0" RAnchorOffset="180" BAnchorPoint="0" BAnchorOffset="34" Name="InteriorIcon" Sprite="IconSprites:Icon_MapNode_Map_Portal" Picture="1" IgnoreMouse="1"/>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="186" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-12" BAnchorPoint="0" BAnchorOffset="22" Name="InteriorTitle" Font="CRB_InterfaceMedium_BB" Text="" TextColor="UI_WindowTitleYellow" IgnoreMouse="1"/>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="186" TAnchorPoint="0" TAnchorOffset="22" RAnchorPoint="1" RAnchorOffset="-12" BAnchorPoint="0" BAnchorOffset="40" Name="InteriorSub" Font="CRB_InterfaceSmall" Text="" TextColor="UI_TextHoloBody" IgnoreMouse="1"/>
+            </Control>
+            <!-- Direct high-res 2048x2048 map canvas (smooth wheel zoom, click-drag pan, right-click back!) -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="44" RAnchorPoint="1" RAnchorOffset="-58" BAnchorPoint="1" BAnchorOffset="0" Name="InteriorCanvas" BGColor="ff040c16" Picture="1" ClipWindow="1" SwallowMouseClicks="1" InterruptControl="1" IgnoreMouse="0">
+                <Event Name="MouseWheel" Function="OnInteriorWheel"/>
+                <Event Name="MouseButtonDown" Function="OnInteriorCanvasDown"/>
+                <Event Name="MouseButtonUp" Function="OnInteriorCanvasUp"/>
+                <Event Name="MouseMove" Function="OnInteriorCanvasMove"/>
+            </Control>
+            <!-- Side floor/wing picker docked cleanly to the LEFT of EdgeRail! -->
+            <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-286" TAnchorPoint="0" TAnchorOffset="44" RAnchorPoint="1" RAnchorOffset="-58" BAnchorPoint="1" BAnchorOffset="0" Name="FloorPanel" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" Visible="0" SwallowMouseClicks="1" NewWindowDepth="7">
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="6" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="0" BAnchorOffset="28" Name="FloorHeader" Font="CRB_InterfaceMedium_B" Text="Floors / Wings" TextColor="UI_WindowTitleYellow"/>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="32" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="1" BAnchorOffset="-8" Name="FloorList" VScroll="1" AutoHideScroll="1"/>
+            </Control>
+            <!-- Hidden helper ZoneMapWindow for RuntimeData.lua localized names -->
+            <Control Class="ZoneMapWindow" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="1" BAnchorPoint="0" BAnchorOffset="1" Name="InteriorZoneMap" Visible="0" IgnoreMouse="1"/>
+        </Control>
+
+        <!-- Tabbed Settings Sub-Menu (5 crisp top tabs: Map Nodes | Vendors | Settings | Appearance | More) -->
+        <Control Class="Window" LAnchorPoint="0.5" LAnchorOffset="-430" TAnchorPoint="0.5" TAnchorOffset="-320" RAnchorPoint="0.5" RAnchorOffset="430" BAnchorPoint="0.5" BAnchorOffset="320" Name="SettingsSubWindow" Sprite="BasicSprites:BlackFill" BGColor="f2051220" Picture="1" Visible="0" SwallowMouseClicks="1" InterruptControl="1" Overlapped="1" NewWindowDepth="13">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="-14" TAnchorPoint="0" TAnchorOffset="-14" RAnchorPoint="1" RAnchorOffset="14" BAnchorPoint="1" BAnchorOffset="14" Name="SubWinFrame" Sprite="BK3:UI_BK3_Holo_Framing_2" Picture="1" IgnoreMouse="1" NoClip="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="16" TAnchorPoint="0" TAnchorOffset="8" RAnchorPoint="1" RAnchorOffset="-50" BAnchorPoint="0" BAnchorOffset="34" Name="SubWinTitle" Font="CRB_HeaderSmall" Text="WSMap — Settings" TextColor="UI_WindowTitleYellow" DT_VCENTER="1"/>
+            <Control Class="Button" Base="BK3:btnHolo_Close" LAnchorPoint="1" LAnchorOffset="-42" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="0" BAnchorOffset="40" Name="SubWinClose" WindowSoundTemplate="CloseWindowPhys"><Event Name="ButtonSignal" Function="OnSubWinClose"/></Control>
+
+            <!-- Top Tab Bar (authentic WildStar BK3 Holo buttons!) -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="38" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="0" BAnchorOffset="70" Name="SubWinTabs">
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0.00" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="0.20" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-2" Name="SubTab_nodes" Font="CRB_InterfaceSmall_B" Text="Map Nodes" NormalTextColor="UI_BtnTextHoloListNormal" FlybyTextColor="ffffffff" PressedTextColor="ffffe066" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnSubWinTabClick"/></Control>
+                <Control Class="Window" LAnchorPoint="0.00" LAnchorOffset="4" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0.20" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="0" Name="SubTabLine_nodes" BGColor="ffffd166" Picture="1" IgnoreMouse="1"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0.20" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="0.40" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-2" Name="SubTab_vendors" Font="CRB_InterfaceSmall_B" Text="Vendors" NormalTextColor="UI_BtnTextHoloListNormal" FlybyTextColor="ffffffff" PressedTextColor="ffffe066" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnSubWinTabClick"/></Control>
+                <Control Class="Window" LAnchorPoint="0.20" LAnchorOffset="4" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0.40" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="0" Name="SubTabLine_vendors" BGColor="ffffd166" Picture="1" Visible="0" IgnoreMouse="1"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0.40" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="0.60" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-2" Name="SubTab_settings" Font="CRB_InterfaceSmall_B" Text="Settings" NormalTextColor="UI_BtnTextHoloListNormal" FlybyTextColor="ffffffff" PressedTextColor="ffffe066" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnSubWinTabClick"/></Control>
+                <Control Class="Window" LAnchorPoint="0.40" LAnchorOffset="4" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0.60" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="0" Name="SubTabLine_settings" BGColor="ffffd166" Picture="1" Visible="0" IgnoreMouse="1"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0.60" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="0.80" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-2" Name="SubTab_look" Font="CRB_InterfaceSmall_B" Text="Appearance" NormalTextColor="UI_BtnTextHoloListNormal" FlybyTextColor="ffffffff" PressedTextColor="ffffe066" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnSubWinTabClick"/></Control>
+                <Control Class="Window" LAnchorPoint="0.60" LAnchorOffset="4" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0.80" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="0" Name="SubTabLine_look" BGColor="ffffd166" Picture="1" Visible="0" IgnoreMouse="1"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0.80" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1.00" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-2" Name="SubTab_more" Font="CRB_InterfaceSmall_B" Text="More" NormalTextColor="UI_BtnTextHoloListNormal" FlybyTextColor="ffffffff" PressedTextColor="ffffe066" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnSubWinTabClick"/></Control>
+                <Control Class="Window" LAnchorPoint="0.80" LAnchorOffset="4" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="1.00" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="0" Name="SubTabLine_more" BGColor="ffffd166" Picture="1" Visible="0" IgnoreMouse="1"/>
+            </Control>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="70" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="0" BAnchorOffset="72" BGColor="663be0ff" Picture="1" IgnoreMouse="1"/>
+
+            <!-- Left column (always-visible scrollbar + explicit MouseWheel handler so wheel always scrolls!) -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="78" RAnchorPoint="0.5" RAnchorOffset="-6" BAnchorPoint="1" BAnchorOffset="-30" Name="SubColLeft" VScroll="1" AutoHideScroll="0" IgnoreMouse="0">
+                <Event Name="MouseWheel" Function="OnSubColWheel"/>
+            </Control>
+            <!-- Subtle vertical divider -->
+            <Control Class="Window" LAnchorPoint="0.5" LAnchorOffset="-1" TAnchorPoint="0" TAnchorOffset="82" RAnchorPoint="0.5" RAnchorOffset="1" BAnchorPoint="1" BAnchorOffset="-32" Name="SubDivider" BGColor="443be0ff" Picture="1" IgnoreMouse="1"/>
+            <!-- Right column -->
+            <Control Class="Window" LAnchorPoint="0.5" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="78" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="1" BAnchorOffset="-30" Name="SubColRight" VScroll="1" AutoHideScroll="0" IgnoreMouse="0">
+                <Event Name="MouseWheel" Function="OnSubColWheel"/>
+            </Control>
+            <!-- Bottom scroll hint -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="1" TAnchorOffset="-26" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="1" BAnchorOffset="-6" Name="SubWinHint" Font="CRB_InterfaceSmall_B" Text="Switch tabs above • Mouse wheel to scroll" TextColor="ffffd166" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1"/>
+        </Control>
+
+        <!-- Pin List Manager Modal (always on top with opaque dark backing!) -->
+        <Control Class="Window" LAnchorPoint="0.5" LAnchorOffset="-220" TAnchorPoint="0.5" TAnchorOffset="-180" RAnchorPoint="0.5" RAnchorOffset="220" BAnchorPoint="0.5" BAnchorOffset="180" Name="PinListWindow" Sprite="BasicSprites:BlackFill" BGColor="f2051220" Picture="1" Visible="0" SwallowMouseClicks="1" InterruptControl="1" Overlapped="1" NewWindowDepth="14">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="-14" TAnchorPoint="0" TAnchorOffset="-14" RAnchorPoint="1" RAnchorOffset="14" BAnchorPoint="1" BAnchorOffset="14" Name="PinListFrame" Sprite="BK3:UI_BK3_Holo_Framing_2" Picture="1" IgnoreMouse="1" NoClip="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="1" RAnchorOffset="-46" BAnchorPoint="0" BAnchorOffset="32" Name="PinListTitle" Font="CRB_HeaderSmall" Text="Map Pins" TextColor="UI_WindowTitleYellow"/>
+            <Control Class="Button" Base="BK3:btnHolo_Close" LAnchorPoint="1" LAnchorOffset="-40" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="0" BAnchorOffset="40" Name="PinListClose" WindowSoundTemplate="CloseWindowPhys"><Event Name="ButtonSignal" Function="OnPinListClose"/></Control>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="42" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="-10" Name="PinListItems" VScroll="1" AutoHideScroll="1"/>
+        </Control>
+
+        <!-- Pin Editor Modal (always on top with opaque dark backing + crisp BK3 framing!) -->
+        <Control Class="Window" LAnchorPoint="0.5" LAnchorOffset="-180" TAnchorPoint="0.5" TAnchorOffset="-110" RAnchorPoint="0.5" RAnchorOffset="180" BAnchorPoint="0.5" BAnchorOffset="110" Name="PinEditor" Sprite="BasicSprites:BlackFill" BGColor="f2051220" Picture="1" Visible="0" SwallowMouseClicks="1" InterruptControl="1" Overlapped="1" NewWindowDepth="14">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="-14" TAnchorPoint="0" TAnchorOffset="-14" RAnchorPoint="1" RAnchorOffset="14" BAnchorPoint="1" BAnchorOffset="14" Name="PinFrame" Sprite="BK3:UI_BK3_Holo_Framing_2" Picture="1" IgnoreMouse="1" NoClip="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="1" RAnchorOffset="-46" BAnchorPoint="0" BAnchorOffset="32" Name="PinEditorTitle" Font="CRB_InterfaceMedium_BB" Text="Map Pin" TextColor="UI_WindowTitleYellow"/>
+            <Control Class="Button" Base="BK3:btnHolo_Close" LAnchorPoint="1" LAnchorOffset="-40" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="0" BAnchorOffset="40" Name="PinCloseBtn" WindowSoundTemplate="CloseWindowPhys"><Event Name="ButtonSignal" Function="OnPinClose"/></Control>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="34" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="0" BAnchorOffset="52" Name="PinCoords" Font="CRB_InterfaceSmall" Text="" TextColor="UI_TextHoloBody"/>
+            <Control Class="EditBox" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="58" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="0" BAnchorOffset="94" Name="PinNoteInput" Template="Holo_InputBox" UseTemplateBG="1" Font="CRB_InterfaceMedium" TextColor="UI_TextHoloBody" Border="1" MaxTextLength="80" DT_VCENTER="1"/>
+            <Control Class="Button" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="106" RAnchorPoint="0" RAnchorOffset="44" BAnchorPoint="0" BAnchorOffset="130" Name="PinColCyan" BGColor="ff3be0ff" Picture="1"><Event Name="ButtonSignal" Function="OnPinColor"/></Control>
+            <Control Class="Button" LAnchorPoint="0" LAnchorOffset="50" TAnchorPoint="0" TAnchorOffset="106" RAnchorPoint="0" RAnchorOffset="80" BAnchorPoint="0" BAnchorOffset="130" Name="PinColGold" BGColor="ffffd166" Picture="1"><Event Name="ButtonSignal" Function="OnPinColor"/></Control>
+            <Control Class="Button" LAnchorPoint="0" LAnchorOffset="86" TAnchorPoint="0" TAnchorOffset="106" RAnchorPoint="0" RAnchorOffset="116" BAnchorPoint="0" BAnchorOffset="130" Name="PinColRed" BGColor="ffff5c6c" Picture="1"><Event Name="ButtonSignal" Function="OnPinColor"/></Control>
+            <Control Class="Button" LAnchorPoint="0" LAnchorOffset="122" TAnchorPoint="0" TAnchorOffset="106" RAnchorPoint="0" RAnchorOffset="152" BAnchorPoint="0" BAnchorOffset="130" Name="PinColGreen" BGColor="ff52ff9b" Picture="1"><Event Name="ButtonSignal" Function="OnPinColor"/></Control>
+            <Control Class="Button" LAnchorPoint="0" LAnchorOffset="158" TAnchorPoint="0" TAnchorOffset="106" RAnchorPoint="0" RAnchorOffset="188" BAnchorPoint="0" BAnchorOffset="130" Name="PinColPurple" BGColor="ffc792ff" Picture="1"><Event Name="ButtonSignal" Function="OnPinColor"/></Control>
+            <Control Class="Button" LAnchorPoint="0" LAnchorOffset="194" TAnchorPoint="0" TAnchorOffset="106" RAnchorPoint="0" RAnchorOffset="224" BAnchorPoint="0" BAnchorOffset="130" Name="PinColWhite" BGColor="ffffffff" Picture="1"><Event Name="ButtonSignal" Function="OnPinColor"/></Control>
+            <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="1" TAnchorOffset="-46" RAnchorPoint="0" RAnchorOffset="90" BAnchorPoint="1" BAnchorOffset="-14" Name="PinSaveBtn" Font="CRB_InterfaceSmall_B" Text="Save" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnPinSave"/></Control>
+            <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="96" TAnchorPoint="1" TAnchorOffset="-46" RAnchorPoint="0" RAnchorOffset="182" BAnchorPoint="1" BAnchorOffset="-14" Name="PinFollowBtn" Font="CRB_InterfaceSmall_B" Text="Waypoint" NormalTextColor="UI_WindowTitleYellow" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnPinFollow"/></Control>
+            <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="188" TAnchorPoint="1" TAnchorOffset="-46" RAnchorPoint="0" RAnchorOffset="258" BAnchorPoint="1" BAnchorOffset="-14" Name="PinShareBtn" Font="CRB_InterfaceSmall_B" Text="Share" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnPinShare"/></Control>
+            <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-92" TAnchorPoint="1" TAnchorOffset="-46" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="1" BAnchorOffset="-14" Name="PinDelBtn" Font="CRB_InterfaceSmall_B" Text="Delete" NormalTextColor="ffff6c7a" PressedTextColor="ffffffff" FlybyTextColor="ffffa0a8" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnPinDelete"/></Control>
+        </Control>
+
+        <!-- Copyable Code Box Modal (Report / Export Pins) -->
+        <Control Class="Window" LAnchorPoint="0.5" LAnchorOffset="-270" TAnchorPoint="0.5" TAnchorOffset="-100" RAnchorPoint="0.5" RAnchorOffset="270" BAnchorPoint="0.5" BAnchorOffset="100" Name="CodeBox" Sprite="BasicSprites:BlackFill" BGColor="f2051220" Picture="1" Visible="0" SwallowMouseClicks="1" InterruptControl="1" Overlapped="1" NewWindowDepth="15">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="-14" TAnchorPoint="0" TAnchorOffset="-14" RAnchorPoint="1" RAnchorOffset="14" BAnchorPoint="1" BAnchorOffset="14" Name="CodeFrame" Sprite="BK3:UI_BK3_Holo_Framing_2" Picture="1" IgnoreMouse="1" NoClip="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="12" RAnchorPoint="1" RAnchorOffset="-48" BAnchorPoint="0" BAnchorOffset="36" Name="CodeTitle" Font="CRB_InterfaceMedium_BB" Text="Code" TextColor="UI_WindowTitleYellow"/>
+            <Control Class="Button" Base="BK3:btnHolo_Close" LAnchorPoint="1" LAnchorOffset="-42" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="0" BAnchorOffset="40" Name="CodeClose" WindowSoundTemplate="CloseWindowPhys"><Event Name="ButtonSignal" Function="OnCodeClose"/></Control>
+            <Control Class="EditBox" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="46" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="1" BAnchorOffset="-16" Name="CodeInput" Template="Holo_InputBox" UseTemplateBG="1" Font="CRB_InterfaceSmall" TextColor="UI_TextHoloBody" Border="1" MultiLine="1"/>
+        </Control>
+
+        <!-- What's New Modal -->
+        <Control Class="Window" LAnchorPoint="0.5" LAnchorOffset="-300" TAnchorPoint="0.5" TAnchorOffset="-200" RAnchorPoint="0.5" RAnchorOffset="300" BAnchorPoint="0.5" BAnchorOffset="200" Name="NewsWindow" Sprite="BasicSprites:BlackFill" BGColor="f2051220" Picture="1" Visible="0" SwallowMouseClicks="1" InterruptControl="1" Overlapped="1" NewWindowDepth="15">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="-14" TAnchorPoint="0" TAnchorOffset="-14" RAnchorPoint="1" RAnchorOffset="14" BAnchorPoint="1" BAnchorOffset="14" Name="NewsFrame" Sprite="BK3:UI_BK3_Holo_Framing_2" Picture="1" IgnoreMouse="1" NoClip="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="16" TAnchorPoint="0" TAnchorOffset="12" RAnchorPoint="1" RAnchorOffset="-48" BAnchorPoint="0" BAnchorOffset="36" Name="NewsTitle" Font="CRB_HeaderSmall" Text="WSMap — What's New" TextColor="UI_WindowTitleYellow"/>
+            <Control Class="Button" Base="BK3:btnHolo_Close" LAnchorPoint="1" LAnchorOffset="-42" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="0" BAnchorOffset="40" Name="NewsClose" WindowSoundTemplate="CloseWindowPhys"><Event Name="ButtonSignal" Function="OnNewsClose"/></Control>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="16" TAnchorPoint="0" TAnchorOffset="46" RAnchorPoint="1" RAnchorOffset="-16" BAnchorPoint="1" BAnchorOffset="-16" Name="NewsBody" Font="CRB_InterfaceSmall" TextColor="UI_TextHoloBody" DT_WORDBREAK="1" VScroll="1" AutoHideScroll="1"/>
+        </Control>
+
+        <!-- Bottom-right expandable Collectibles & Node Progress Drawer (opens right above BtnProgress!) -->
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-404" TAnchorPoint="1" TAnchorOffset="-548" RAnchorPoint="1" RAnchorOffset="-12" BAnchorPoint="1" BAnchorOffset="-80" Name="ProgressWindow" Sprite="BasicSprites:BlackFill" BGColor="f2051220" Picture="1" Visible="0" SwallowMouseClicks="1" InterruptControl="1" Overlapped="1" NewWindowDepth="13">
+            <Event Name="MouseWheel" Function="OnProgressWheel"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="-12" TAnchorPoint="0" TAnchorOffset="-12" RAnchorPoint="1" RAnchorOffset="12" BAnchorPoint="1" BAnchorOffset="12" Name="ProgressFrame" Sprite="BK3:UI_BK3_Holo_Framing_2" Picture="1" IgnoreMouse="1" NoClip="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="12" TAnchorPoint="0" TAnchorOffset="8" RAnchorPoint="1" RAnchorOffset="-224" BAnchorPoint="0" BAnchorOffset="32" Name="ProgressTitle" Font="CRB_InterfaceMedium_BB" Text="Progress &amp; Locations" TextColor="UI_WindowTitleYellow" DT_VCENTER="1"/>
+            <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-220" TAnchorPoint="0" TAnchorOffset="8" RAnchorPoint="1" RAnchorOffset="-136" BAnchorPoint="0" BAnchorOffset="32" Name="ProgressHideDoneBtn" Font="CRB_InterfaceSmall_B" Text="Show All" NormalTextColor="ff9ee4ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" Tooltip="Toggle showing only uncompleted items" TooltipType="OnCursor" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnProgressHideDoneToggle"/></Control>
+            <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-132" TAnchorPoint="0" TAnchorOffset="8" RAnchorPoint="1" RAnchorOffset="-42" BAnchorPoint="0" BAnchorOffset="32" Name="ProgressScopeBtn" Font="CRB_InterfaceSmall_B" Text="Zone" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnProgressScopeToggle"/></Control>
+            <Control Class="Button" Base="BK3:btnHolo_Close" LAnchorPoint="1" LAnchorOffset="-38" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="0" BAnchorOffset="36" Name="ProgressClose" WindowSoundTemplate="CloseWindowPhys"><Event Name="ButtonSignal" Function="OnProgressClose"/></Control>
+            <!-- Single scrollable accordion: click a category to expand its exact node positions! -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="38" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="-10" Name="ProgressBody" VScroll="1" AutoHideScroll="0" IgnoreMouse="0">
+                <Event Name="MouseWheel" Function="OnProgressWheel"/>
+            </Control>
+        </Control>
+
+        <!-- Debug Overlay (includes live MiniMap / Engine vs WSMap position comparison!) -->
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="64" RAnchorPoint="0" RAnchorOffset="604" BAnchorPoint="0" BAnchorOffset="224" Name="DebugOverlay" Sprite="BasicSprites:BlackFill" BGColor="ee051220" Picture="1" Visible="0" IgnoreMouse="1" NewWindowDepth="13">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Sprite="BK3:UI_BK3_Metal_Inset_SharpCorner" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="8" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="-8" Name="DebugText" Font="CRB_InterfaceSmall" TextColor="ff52ff9b" DT_WORDBREAK="1" IgnoreMouse="1"/>
+        </Control>
+    </Form>
+
+    <!-- Reusable clickable map marker button (forwards mouse wheel to map zoom!) -->
+    <Form Class="Button" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="22" BAnchorPoint="0" BAnchorOffset="22" Name="MapMarkerBtn" ButtonType="PushButton" TooltipType="OnCursor" Overlapped="1">
+        <Event Name="ButtonSignal" Function="OnMarkerClick"/>
+        <Event Name="MouseButtonDown" Function="OnMarkerMouseDown"/>
+        <Event Name="MouseWheel" Function="OnCanvasMouseWheel"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="Icon" Picture="1" IgnoreMouse="1"/>
+    </Form>
+
+    <!-- Reusable Progress Category Bar Row (clickable to expand node positions!) -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="36" Name="ProgressBarRow">
+        <Event Name="MouseWheel" Function="OnProgressWheel"/>
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-1" Name="CatBtn" Text="" WindowSoundTemplate="TogglePhys02">
+            <Event Name="ButtonSignal" Function="OnProgressCatClick"/>
+            <Event Name="MouseWheel" Function="OnProgressWheel"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="8" TAnchorPoint="0" TAnchorOffset="7" RAnchorPoint="0" RAnchorOffset="28" BAnchorPoint="0" BAnchorOffset="27" Name="RowIcon" Picture="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="34" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="1" RAnchorOffset="-116" BAnchorPoint="0" BAnchorOffset="20" Name="RowLabel" Font="CRB_InterfaceSmall_B" Text="" TextColor="UI_TextHoloBody" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-114" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="0" BAnchorOffset="20" Name="RowValue" Font="CRB_InterfaceSmall_B" Text="" TextColor="ffeaf6ff" DT_RIGHT="1" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="34" TAnchorPoint="0" TAnchorOffset="23" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="0" BAnchorOffset="30" BGColor="ff0d2030" Picture="1" IgnoreMouse="1" NewWindowDepth="2">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="BarFill" BGColor="ff3be0ff" Picture="1" IgnoreMouse="1"/>
+        </Control>
+    </Form>
+
+    <!-- Reusable clickable Zone Progress Row -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="24" Name="ProgressZoneRow">
+        <Event Name="MouseWheel" Function="OnProgressWheel"/>
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-1" Name="ZoneBtn" Font="CRB_InterfaceSmall" NormalTextColor="ffeaf6ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_LEFT="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02">
+            <Event Name="ButtonSignal" Function="OnProgressZoneClick"/>
+            <Event Name="MouseWheel" Function="OnProgressWheel"/>
+        </Control>
+    </Form>
+
+    <!-- Reusable Group Header Row for 2-column Settings Sub-Menu -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="26" Name="SubGroupHeader">
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="0" BAnchorOffset="22" Name="HeaderText" Font="CRB_InterfaceMedium_BB" Text="" TextColor="UI_WindowTitleYellow" DT_VCENTER="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="1" TAnchorOffset="-2" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="-1" Name="HeaderLine" BGColor="55ffd166" Picture="1" IgnoreMouse="1"/>
+    </Form>
+
+    <!-- Reusable Icon + Checkbox Row for 2-column Settings Sub-Menu (Favorites removed!) -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="26" Name="SubIconCheckRow">
+        <Event Name="MouseWheel" Function="OnSubColWheel"/>
+        <Control Class="Button" Base="BK3:btnHolo_Check" DrawAsCheckbox="1" LAnchorPoint="0" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="0" RAnchorOffset="26" BAnchorPoint="1" BAnchorOffset="-1" Name="CheckBtn" Text="" ButtonType="Check" WindowSoundTemplate="HoloButtonSmall">
+            <Event Name="ButtonCheck" Function="OnMenuCheck"/>
+            <Event Name="ButtonUncheck" Function="OnMenuCheck"/>
+            <Event Name="MouseWheel" Function="OnSubColWheel"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="28" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="0" RAnchorOffset="46" BAnchorPoint="0" BAnchorOffset="22" Name="RowIcon" Picture="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="50" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="1" BAnchorOffset="-1" Name="RowLabel" Font="CRB_InterfaceSmall_B" Text="" TextColor="UI_TextHoloBody" DT_VCENTER="1" IgnoreMouse="1"/>
+    </Form>
+
+    <!-- Reusable Menu Checkbox Row WITH WildStar Icon! -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="26" Name="MenuIconCheckRow">
+        <Control Class="Button" Base="BK3:btnHolo_Check" DrawAsCheckbox="1" LAnchorPoint="0" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="0" RAnchorOffset="26" BAnchorPoint="1" BAnchorOffset="-1" Name="CheckBtn" Text="" ButtonType="Check" WindowSoundTemplate="HoloButtonSmall">
+            <Event Name="ButtonCheck" Function="OnMenuCheck"/>
+            <Event Name="ButtonUncheck" Function="OnMenuCheck"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="28" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="0" RAnchorOffset="46" BAnchorPoint="0" BAnchorOffset="22" Name="RowIcon" Picture="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="50" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="-1" Name="RowLabel" Font="CRB_InterfaceSmall_B" Text="" TextColor="UI_TextHoloBody" DT_VCENTER="1" IgnoreMouse="1"/>
+    </Form>
+
+    <!-- Reusable Menu Checkbox Row (authentic WildStar Holo checkbox!) -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="26" Name="MenuCheckRow">
+        <Control Class="Button" Base="BK3:btnHolo_Check" DrawAsCheckbox="1" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="-1" Name="CheckBtn" Font="CRB_InterfaceSmall_B" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="UI_BtnTextBluePressed" FlybyTextColor="UI_BtnTextBlueFlyby" DT_VCENTER="1" DT_CENTER="0" ButtonType="Check" WindowSoundTemplate="HoloButtonSmall">
+            <Event Name="ButtonCheck" Function="OnMenuCheck"/>
+            <Event Name="ButtonUncheck" Function="OnMenuCheck"/>
+        </Control>
+    </Form>
+
+    <!-- Reusable Menu Slider Row (authentic WildStar Holo SliderBar!) -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="42" Name="MenuSliderRow">
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="0" BAnchorOffset="18" Name="SliderLabel" Font="CRB_InterfaceSmall_B" Text="" TextColor="UI_TextHoloBody" DT_VCENTER="1" IgnoreMouse="1"/>
+        <Control Class="SliderBar" LAnchorPoint="0" LAnchorOffset="8" TAnchorPoint="0" TAnchorOffset="19" RAnchorPoint="1" RAnchorOffset="-8" BAnchorPoint="0" BAnchorOffset="39" Template="CRB_Scroll_HoloLarge" Name="SliderBar" UseButtons="1" Min="0.0" Max="1.0" InitialValue="1.0" TickAmount="0.05" DrawTicks="0">
+            <Event Name="SliderBarChanged" Function="OnMenuSlider"/>
+        </Control>
+    </Form>
+
+    <!-- Reusable Menu Action Button Row (clean centered BK3 list button!) -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="28" Name="MenuActionRow">
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="-2" Name="ActionBtn" Font="CRB_InterfaceSmall_B" NormalTextColor="UI_BtnTextHoloListNormal" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02">
+            <Event Name="ButtonSignal" Function="OnMenuAction"/>
+        </Control>
+    </Form>
+
+    <!-- Reusable Search Result Row (authentic WildStar Holo list button!) -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="26" Name="SearchResultRow">
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-1" Name="ResultBtn" Font="CRB_InterfaceSmall" NormalTextColor="UI_BtnTextHoloListNormal" PressedTextColor="UI_BtnTextHoloListPressed" FlybyTextColor="UI_BtnTextHoloListFlyby" DT_LEFT="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02">
+            <Event Name="ButtonSignal" Function="OnSearchResultClick"/>
+        </Control>
+    </Form>
+</Forms>

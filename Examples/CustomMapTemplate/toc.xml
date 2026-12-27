@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Addon Name="OpenMap_CustomTemplate" Version="1.0.0" APIVersion="16" Author="YourName" Description="Template Custom Map plugin for OpenMapWS.">
+    <Script Name="CustomMap.lua"/>
+    <SpriteXMLFile Name="CustomMapSprites.xml"/>
+</Addon>

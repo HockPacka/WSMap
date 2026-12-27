@@ -1,0 +1,9 @@
+# Optional locally generated textures (never commit copyrighted game assets!)
+Media/Continents/
+Media/Holo/
+Media/Zones/
+*.bak
+*.zip
+__pycache__/
+.DS_Store
+Thumbs.db
