@@ -5,14 +5,13 @@
 <h1 align="center">WSMap</h1>
 
 <p align="center">
-  A zero-asset, seamless <strong>Planet Nexus</strong> world map addon for <strong>WildStar</strong> (<code>APIVersion 16</code>), inspired by OpenMap.
+  A seamless <strong>Planet Nexus</strong> world map addon for <strong>WildStar</strong> (<code>APIVersion 16</code>), inspired by OpenMap.
 </p>
 
 <p align="center">
   <a href="https://github.com/HockPacka/WSMap/releases"><img alt="Version" src="https://img.shields.io/badge/version-1.3.0-00c8ff" /></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-52ff9b" /></a>
   <img alt="WildStar API" src="https://img.shields.io/badge/WildStar%20API-16-ffd166" />
-  <img alt="Assets" src="https://img.shields.io/badge/NCSoft%20assets-0%20bytes-ff6b81" />
 </p>
 
 ---
@@ -20,7 +19,7 @@
 ## Features
 
 - **Seamless Planet Nexus World Map**: Olyssia, Isigrol, Alizar, Arcterra, Halon Ring, Farside, and the Eternity Islands stitched onto a single continuous canvas (`4680 × 2480`) with smooth cursor-centered zoom (up to `56×` / `80×` max) and drag panning.
-- **Zero-Asset Architecture**: Contains **0 bytes of extracted NCSoft / Carbine textures**. All `2048×2048` zone maps, `477+` interior/instance maps, and native `BK3:` / `IconSprites:` / `CRB_*` UI widgets load straight from the player's own WildStar client at runtime.
+- **Runtime Client Graphics**: All `2048×2048` zone maps, `477+` interior/instance maps, and native `BK3:` / `IconSprites:` / `CRB_*` UI widgets load straight from the player's own WildStar client at runtime.
 - **Exact Flat-Top Hex Alignment**: Verified across all 18 major outdoor zones (`0.0–3.2 px` max DXT rounding on `2048×2048`) and interior POI maps so roads, POIs, quests, caves, and the player arrow align 1:1 with the MiniMap.
 - **Zero-Black-Box Strip Masking**:
   - **1,672** outdoor zone hex strips (`Data/HexStrips.lua`) for seamless fade-in over continent cards.
@@ -85,7 +84,7 @@
 - `Progress.lua` — Bottom-right collectibles, Lore (Journals/Tales), Challenges, AP & node locator
 - `Panel.lua` / `OpenMap.xml` — Quick menu, 5-tab settings window, right-edge Icon-Rail, Progress UI
 - `Modules/` — `Caves.lua`, `Events.lua`, `QuestCatalog.lua`
-- `Data/` — Pure numeric coordinates, strip masks & short localized metadata (**0 bytes textures**)
+- `Data/` — Pure numeric coordinates, strip masks & short localized metadata
 - `Media/` — Only author-created procedural helper TGAs and `WSMapIcon.tga`
 - `Examples/CustomMapTemplate/` — Example template for custom maps via `OpenMapAPI`
 
@@ -95,4 +94,3 @@
 
 - **WSMap**: MIT License — `Copyright (c) 2026 AgeofHockA` — see [LICENSE](LICENSE).
 - **OpenMap (Design & Feature Inspiration)**: MIT License — `Copyright (c) 2026 OpenMap contributors` — full license text in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) and in-game under `/wsmap about`.
-- **WildStar Notice**: Contains **no** extracted NCSoft / Carbine Studios textures — see [NOTICE.md](NOTICE.md).
