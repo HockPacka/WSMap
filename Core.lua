@@ -12,7 +12,7 @@ OpenMapNS = OpenMapNS or {}
 local OM = OpenMapNS
 
 OM.Name = "WSMap"
-OM.Version = "1.3.0"
+OM.Version = "1.3.0-beta"
 OM.SaveVersion = 2
 
 -- Shared addon prototype; all modules attach methods/tables to OM or OM.Addon.
