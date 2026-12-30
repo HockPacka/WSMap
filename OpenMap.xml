@@ -94,6 +94,18 @@
             <Control Class="Button" Base="BK3:btnMetal_GearExpanderOptions" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="1" TAnchorOffset="-34" RAnchorPoint="0" RAnchorOffset="38" BAnchorPoint="1" BAnchorOffset="-6" Name="RailBtnMenu" Tooltip="WSMap Menu &amp; All Settings" TooltipType="OnCursor" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnRailAction"/></Control>
         </Control>
 
+        <!-- Bottom-right contextual Clear Waypoint button (shown ONLY while a waypoint is active!) -->
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-182" TAnchorPoint="1" TAnchorOffset="-208" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="-170" Name="BtnClearWPBack" Sprite="BasicSprites:BlackFill" BGColor="ff1a0c10" Picture="1" IgnoreMouse="1" Visible="0" Overlapped="1" NewWindowDepth="10">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="2" BGColor="ffff6b6b" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="1" TAnchorOffset="-2" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" BGColor="ffff6b6b" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="2" BAnchorPoint="1" BAnchorOffset="0" BGColor="ffff6b6b" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-2" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" BGColor="ffff6b6b" Picture="1" IgnoreMouse="1"/>
+        </Control>
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-180" TAnchorPoint="1" TAnchorOffset="-206" RAnchorPoint="1" RAnchorOffset="-12" BAnchorPoint="1" BAnchorOffset="-172" Name="BtnClearWP" Font="CRB_InterfaceMedium_B" Text="    Clear Waypoint" NormalTextColor="ffff9898" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" WindowSoundTemplate="CloseWindowPhys" DT_CENTER="1" DT_VCENTER="1" Tooltip="Remove active GPS waypoint (or right-click the waypoint pin)" TooltipType="OnCursor" Visible="0" Overlapped="1" NewWindowDepth="11">
+            <Event Name="ButtonSignal" Function="OnBtnClearWP"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-172" TAnchorPoint="1" TAnchorOffset="-200" RAnchorPoint="1" RAnchorOffset="-150" BAnchorPoint="1" BAnchorOffset="-178" Name="BtnClearWPIcon" Sprite="IconSprites:Icon_MapNode_Map_NavPoint" Picture="1" BGColor="ffff6b6b" IgnoreMouse="1" Visible="0" Overlapped="1" NewWindowDepth="12"/>
+
         <!-- Bottom-right Raids / Dungeons / Boss Loot button (directly above Prequests!) -->
         <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-182" TAnchorPoint="1" TAnchorOffset="-166" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="-128" Name="BtnInstancesBack" Sprite="BasicSprites:BlackFill" BGColor="ff091b2b" Picture="1" IgnoreMouse="1" Overlapped="1" NewWindowDepth="10">
             <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="2" BGColor="ffff6b81" Picture="1" IgnoreMouse="1"/>

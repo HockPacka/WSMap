@@ -81,6 +81,33 @@ function Nav.ResetWorldView(bInstant)
     end
 end
 
+function Nav.UpdateClearWPButton()
+    local main = OM.Addon and OM.Addon.wndMain
+    if not main then return end
+    local hasWp = (OM.CharDB and OM.CharDB.waypoint ~= nil)
+    for _, nm in ipairs({ "BtnClearWPBack", "BtnClearWP", "BtnClearWPIcon" }) do
+        local w = main:FindChild(nm)
+        if w then w:Show(hasWp == true) end
+    end
+end
+
+function Nav.IsSameWaypoint(contId, wx, wz, label)
+    local wp = OM.CharDB and OM.CharDB.waypoint
+    if not wp then return false end
+    if contId and wp.cont and wp.cont ~= contId then return false end
+    if wx and wz and wp.x and wp.y then
+        if math.abs(wp.x - wx) < 3.0 and math.abs(wp.y - wz) < 3.0 then
+            return true
+        end
+    end
+    if label and wp.label and wp.label == label and wx and wz and wp.x and wp.y then
+        if math.abs(wp.x - wx) < 16.0 and math.abs(wp.y - wz) < 16.0 then
+            return true
+        end
+    end
+    return false
+end
+
 function Nav.SetWaypoint(cx, cy, contId, wx, wz, label)
     if not OM.CharDB then return end
     OM.CharDB.waypoint = {
@@ -91,14 +118,33 @@ function Nav.SetWaypoint(cx, cy, contId, wx, wz, label)
         y = wz,
         label = label or "Waypoint",
     }
-    -- Also set WildStar native navpoint when on the same world!
+    -- Only set WildStar native navpoint when on the player's CURRENT continent!
     pcall(function()
-        if GameLib.SetNavPoint and wx and wz then
+        local pl = Nav.lastPlayerLoc
+        if GameLib.SetNavPoint and wx and wz and pl and pl.cont and pl.cont.id == contId then
             GameLib.SetNavPoint({ x = wx, y = 0, z = wz })
+        elseif GameLib.ClearNavPoint then
+            GameLib.ClearNavPoint()
         end
     end)
+    Nav.UpdateClearWPButton()
     OM.Fire("VIEW_DIRTY")
     OM.Fire("WP_CHANGED", OM.CharDB.waypoint)
+end
+
+function Nav.ToggleWaypoint(cx, cy, contId, wx, wz, label)
+    if Nav.IsSameWaypoint(contId, wx, wz, label) then
+        Nav.ClearWaypoint()
+        if OM.Addon and OM.Addon.SetStatusText then
+            OM.Addon:SetStatusText("Waypoint cleared")
+        end
+        return false
+    end
+    Nav.SetWaypoint(cx, cy, contId, wx, wz, label)
+    if OM.Addon and OM.Addon.SetStatusText then
+        OM.Addon:SetStatusText("Waypoint: " .. tostring(label or "Target") .. " (Right-click to clear)")
+    end
+    return true
 end
 
 function Nav.ClearWaypoint()
@@ -108,6 +154,7 @@ function Nav.ClearWaypoint()
     pcall(function()
         if GameLib.ClearNavPoint then GameLib.ClearNavPoint() end
     end)
+    Nav.UpdateClearWPButton()
     OM.Fire("VIEW_DIRTY")
     OM.Fire("WP_CHANGED", nil)
 end
@@ -116,7 +163,7 @@ function Nav.GetWaypointDistanceText()
     local wp = OM.CharDB and OM.CharDB.waypoint
     local pl = Nav.lastPlayerLoc
     if not wp then return nil end
-    if pl and wp.cont == pl.cont.id and wp.x and wp.y then
+    if pl and pl.cont and wp.cont == pl.cont.id and wp.x and wp.y then
         local dx = wp.x - pl.x
         local dz = wp.y - pl.z
         local d = math.sqrt(dx * dx + dz * dz)

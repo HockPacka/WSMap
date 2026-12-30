@@ -439,14 +439,16 @@ local function GlideAndWaypoint(contId, wx, wz, label, zoom)
     if OM.Dungeons and OM.Dungeons.active then OM.Dungeons.Close(true) end
     local cx, cy = OM.Stitch.WorldToCanvas(contId, wx, wz)
     if cx and cy then
-        if OM.Nav and OM.Nav.SetWaypoint then
+        if OM.Nav and OM.Nav.ToggleWaypoint then
+            local set = OM.Nav.ToggleWaypoint(cx, cy, contId, wx, wz, label)
+            if set and OM.WorldMap and OM.WorldMap.GlideTo then
+                OM.WorldMap.GlideTo(cx, cy, zoom or 1.65)
+            end
+        elseif OM.Nav and OM.Nav.SetWaypoint then
             OM.Nav.SetWaypoint(cx, cy, contId, wx, wz, label)
-        end
-        if OM.WorldMap and OM.WorldMap.GlideTo then
-            OM.WorldMap.GlideTo(cx, cy, zoom or 1.65)
-        end
-        if OM.Addon and OM.Addon.SetStatusText then
-            OM.Addon:SetStatusText("Waypoint set: " .. tostring(label or "Target"))
+            if OM.WorldMap and OM.WorldMap.GlideTo then
+                OM.WorldMap.GlideTo(cx, cy, zoom or 1.65)
+            end
         end
         if Progress.isOpen and Progress.selectedZoneId then
             Progress.RefreshDetail()

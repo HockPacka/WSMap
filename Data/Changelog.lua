@@ -6,6 +6,17 @@ local OM = OpenMapNS
 
 OM.Changelog = {
     {
+        version = "1.3.2-beta",
+        date = "2026-12-30",
+        title = "Waypoint Removal Fix & Journal Card Artwork",
+        notes = {
+            "Added contextual Clear Waypoint button (shown only while a waypoint is active) above Raids/Dungeons.",
+            "Right-clicking the green waypoint crosshair or its offscreen edge arrow now directly clears the waypoint.",
+            "Toggle support for clicking an already active pin/Progress entry again, plus guarded GameLib.SetNavPoint to the current continent and protected distance calculation against missing continent data.",
+            "Embedded 12 direct OM_Card_* artwork sprites into OpenMapSprites.xml so all Dungeon, Raid, and World Boss cards render reliably instead of showing black placeholders.",
+        },
+    },
+    {
         version = "1.3.1-beta",
         date = "2026-12-30",
         title = "Unified Journals, Normal/Veteran/Prime Loot, Quest Areas & All 4 Paths",

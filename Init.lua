@@ -375,6 +375,8 @@ function Addon:OnSlashCommand(cmd, args)
         OM.Report.OpenReport()
     elseif sub == "clearwp" then
         OM.Nav.ClearWaypoint()
+        self:SetStatusText("Waypoint cleared")
+        self:Print("Waypoint cleared.")
     elseif sub == "share" then
         local pl = OM.Nav and OM.Nav.lastPlayerLoc or (OM.Nav and OM.Nav.UpdatePlayer and OM.Nav.UpdatePlayer())
         if pl then
@@ -518,6 +520,9 @@ function Addon:OpenMap()
     if bpBack then bpBack:ToFront() end
     local bp = self.wndMain:FindChild("BtnProgress")
     if bp then bp:ToFront() end
+    if OM.Nav and OM.Nav.UpdateClearWPButton then
+        OM.Nav.UpdateClearWPButton()
+    end
 
     -- Priority: if player is inside a dungeon, raid, adventure, shiphand, cave, or subzone,
     -- show that interior / area map FIRST (matching original OpenMap)!
@@ -701,14 +706,34 @@ function Addon:OnCanvasMouseButtonDown(wndHandler, wndControl, eMouseButton, nLa
         return true
     end
 
-    -- Right click: Shift+Right-Click sets a quick GPS waypoint; plain Right-Click zooms out
+    -- Right click:
+    --   1) Direct right-click on active waypoint crosshair or edge arrow -> clear waypoint!
+    --   2) Shift+Right-Click -> set (or toggle off) quick GPS waypoint
+    --   3) Plain Right-Click -> zoom out
     if eMouseButton == GameLib.CodeEnumInputMouse.Right then
+        local wp = OM.CharDB and OM.CharDB.waypoint
+        if wp and wp.cx and wp.cy and not (Apollo.IsShiftKeyDown and Apollo.IsShiftKeyDown()) then
+            local wx, wy = OM.Stitch.CanvasToScreen(wp.cx, wp.cy, WM.view)
+            local vw, vh = WM.view.vw or 1100, WM.view.vh or 650
+            local tx, ty = wx, wy
+            if wx < 0 or wx > vw or wy < 0 or wy > vh then
+                local m = 26
+                tx = OM.Clamp(wx, m, vw - m)
+                ty = OM.Clamp(wy, m, vh - m)
+            end
+            local dx = (nLastRelativeX or 0) - tx
+            local dy = (nLastRelativeY or 0) - ty
+            if (dx * dx + dy * dy) <= (24 * 24) then
+                OM.Nav.ClearWaypoint()
+                self:SetStatusText("Waypoint cleared")
+                return true
+            end
+        end
         if Apollo.IsShiftKeyDown and Apollo.IsShiftKeyDown() then
             local cx, cy = OM.Stitch.ScreenToCanvas(nLastRelativeX, nLastRelativeY, WM.view)
             local cont, wx, wz, z = OM.Stitch.CanvasToWorld(cx, cy)
             local lbl = z and OM.LocName(z) or (cont and OM.LocName(cont) or "Waypoint")
-            OM.Nav.SetWaypoint(cx, cy, cont and cont.id or 0, wx or 0, wz or 0, lbl)
-            self:SetStatusText("Waypoint: " .. lbl)
+            OM.Nav.ToggleWaypoint(cx, cy, cont and cont.id or 0, wx or 0, wz or 0, lbl)
             return true
         end
         WM.ZoomAtScreenPoint(nLastRelativeX, nLastRelativeY, 1.0 / 1.65)
@@ -802,15 +827,15 @@ function Addon:OnMarkerClick(wndHandler, wndControl, eMouseButton)
     elseif data.kind == "pin" then
         OM.Pins.OpenEditor(data.item)
     elseif data.kind == "quest" then
-        OM.Nav.SetWaypoint(data.item.cx, data.item.cy, data.item.cont, data.item.x, data.item.y, data.item.title)
+        OM.Nav.ToggleWaypoint(data.item.cx, data.item.cy, data.item.cont, data.item.x, data.item.y, data.item.title)
     elseif data.kind == "townsfolk" then
         local tf = data.item
         local cx, cy = OM.Stitch.WorldToCanvas(tf.cont, tf.x, tf.y)
-        if cx then OM.Nav.SetWaypoint(cx, cy, tf.cont, tf.x, tf.y, tf.name or tf.cat) end
+        if cx then OM.Nav.ToggleWaypoint(cx, cy, tf.cont, tf.x, tf.y, tf.name or tf.cat) end
     elseif data.kind == "worldmarker" then
         local m = data.item
         local cx, cy = OM.Stitch.WorldToCanvas(m[2], m[3], m[4])
-        if cx then OM.Nav.SetWaypoint(cx, cy, m[2], m[3], m[4], data.name or m[6]) end
+        if cx then OM.Nav.ToggleWaypoint(cx, cy, m[2], m[3], m[4], data.name or m[6]) end
     elseif data.kind == "submodule" then
         if OM.Modules then OM.Modules.HandleClick(data.modId, data.item) end
     end
@@ -1236,6 +1261,12 @@ function Addon:OnCodeClose() if self.wndCodeBox then self.wndCodeBox:Show(false)
 function Addon:OnNewsClose() if self.wndNews then self.wndNews:Show(false) end end
 
 -- Collectibles & Zone Progress drawer handlers
+function Addon:OnBtnClearWP()
+    if OM.Nav then
+        OM.Nav.ClearWaypoint()
+        self:SetStatusText("Waypoint cleared")
+    end
+end
 function Addon:OnBtnProgress()
     if OM.Progress then OM.Progress.Toggle() end
 end

@@ -98,20 +98,20 @@ local kKindColor = {
     WorldBoss = "ffff5c6c",
 }
 
--- Native WildStar painted widescreen artwork sprites (built-in matchmaker.xml — 0 bytes shipped!)
+-- Direct OpenMapSprites.xml card artwork sprites (avoids unloaded external matchmaker atlases)
 local kPreviewSprite = {
-    GeneticArchives  = "matchmaker:Matchmaker_BG_ShiphandsInfestation",
-    Datascape        = "matchmaker:Matchmaker_BG_RaidDatascape",
-    AugmentorsRaid   = "matchmaker:Matchmaker_BG_ShiphandsRageLogic",
-    RedmoonTerror    = "matchmaker:Matchmaker_BG_DungeonSkullcano",
-    ProtoAcad        = "matchmaker:Matchmaker_BG_Dungeons",
-    Stormtalon       = "matchmaker:Matchmaker_BG_DungeonStormtalon",
-    KelVoreth        = "matchmaker:Matchmaker_BG_DungeonKelVoreth",
-    Skullcano        = "matchmaker:Matchmaker_BG_DungeonSkullcano",
-    SwordMaiden      = "matchmaker:Matchmaker_BG_DungeonSwordmaiden",
-    ColdbloodCitadel = "matchmaker:Matchmaker_BG_RegionNorthernWilds",
-    Protogames       = "matchmaker:Matchmaker_BG_Dungeons",
-    WorldBosses      = "matchmaker:Matchmaker_BG_WorldStory",
+    GeneticArchives  = "OM_Card_GeneticArchives",
+    Datascape        = "OM_Card_Datascape",
+    AugmentorsRaid   = "OM_Card_AugmentorsRaid",
+    RedmoonTerror    = "OM_Card_RedmoonTerror",
+    ProtoAcad        = "OM_Card_ProtoAcad",
+    Stormtalon       = "OM_Card_Stormtalon",
+    KelVoreth        = "OM_Card_KelVoreth",
+    Skullcano        = "OM_Card_Skullcano",
+    SwordMaiden      = "OM_Card_SwordMaiden",
+    ColdbloodCitadel = "OM_Card_ColdbloodCitadel",
+    Protogames       = "OM_Card_Protogames",
+    WorldBosses      = "OM_Card_WorldBosses",
 }
 
 local function FindInstanceEntry(key)
