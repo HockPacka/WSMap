@@ -56,6 +56,9 @@
             <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="MarkerLayer" IgnoreMouse="1" ClipWindow="1">
                 <Event Name="MouseWheel" Function="OnCanvasMouseWheel"/>
             </Control>
+
+            <!-- Topmost dynamic layer strictly ABOVE markers (player arrow, Find Me ping, edge arrows, quest numbers, group/friends) -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="PlayerLayer" IgnoreMouse="1" ClipWindow="1" NewWindowDepth="5"/>
         </Control>
 
         <!-- Carbine gradient drop shadow beneath top bar -->
@@ -90,6 +93,30 @@
             <!-- Native WildStar Metal Gear Options Menu button -->
             <Control Class="Button" Base="BK3:btnMetal_GearExpanderOptions" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="1" TAnchorOffset="-34" RAnchorPoint="0" RAnchorOffset="38" BAnchorPoint="1" BAnchorOffset="-6" Name="RailBtnMenu" Tooltip="WSMap Menu &amp; All Settings" TooltipType="OnCursor" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnRailAction"/></Control>
         </Control>
+
+        <!-- Bottom-right Raids / Dungeons / Boss Loot button (directly above Prequests!) -->
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-182" TAnchorPoint="1" TAnchorOffset="-166" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="-128" Name="BtnInstancesBack" Sprite="BasicSprites:BlackFill" BGColor="ff091b2b" Picture="1" IgnoreMouse="1" Overlapped="1" NewWindowDepth="10">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="2" BGColor="ffff6b81" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="1" TAnchorOffset="-2" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" BGColor="ffff6b81" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="2" BAnchorPoint="1" BAnchorOffset="0" BGColor="ffff6b81" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-2" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" BGColor="ffff6b81" Picture="1" IgnoreMouse="1"/>
+        </Control>
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-180" TAnchorPoint="1" TAnchorOffset="-164" RAnchorPoint="1" RAnchorOffset="-12" BAnchorPoint="1" BAnchorOffset="-130" Name="BtnInstances" Font="CRB_InterfaceMedium_B" Text="    Raids / Dungeons" NormalTextColor="ffff98a6" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" WindowSoundTemplate="PushbuttonDigi02" DT_CENTER="1" DT_VCENTER="1" Tooltip="Raids, Dungeons &amp; World Bosses — Maps &amp; Signature Loot Tables" TooltipType="OnCursor" Overlapped="1" NewWindowDepth="11">
+            <Event Name="ButtonSignal" Function="OnBtnInstances"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-172" TAnchorPoint="1" TAnchorOffset="-158" RAnchorPoint="1" RAnchorOffset="-150" BAnchorPoint="1" BAnchorOffset="-136" Sprite="CRB_MinimapSprites:sprMM_TargetCreature" Picture="1" IgnoreMouse="1" Overlapped="1" NewWindowDepth="12"/>
+
+        <!-- Bottom-right Raid / Dungeon / Zone Prequests button (placed directly above Progress!) -->
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-182" TAnchorPoint="1" TAnchorOffset="-124" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="-86" Name="BtnPrequestsBack" Sprite="BasicSprites:BlackFill" BGColor="ff091b2b" Picture="1" IgnoreMouse="1" Overlapped="1" NewWindowDepth="10">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="2" BGColor="ff38b6ff" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="1" TAnchorOffset="-2" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" BGColor="ff38b6ff" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="2" BAnchorPoint="1" BAnchorOffset="0" BGColor="ff38b6ff" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-2" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" BGColor="ff38b6ff" Picture="1" IgnoreMouse="1"/>
+        </Control>
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-180" TAnchorPoint="1" TAnchorOffset="-122" RAnchorPoint="1" RAnchorOffset="-12" BAnchorPoint="1" BAnchorOffset="-88" Name="BtnPrequests" Font="CRB_InterfaceMedium_B" Text="    Prequests" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" WindowSoundTemplate="PushbuttonDigi02" DT_CENTER="1" DT_VCENTER="1" Tooltip="Raid Attunements, Dungeon Intros &amp; Zone Unlock Prequests" TooltipType="OnCursor" Overlapped="1" NewWindowDepth="11">
+            <Event Name="ButtonSignal" Function="OnBtnPrequests"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-172" TAnchorPoint="1" TAnchorOffset="-116" RAnchorPoint="1" RAnchorOffset="-150" BAnchorPoint="1" BAnchorOffset="-94" Sprite="IconSprites:Icon_MapNode_Map_Portal" Picture="1" IgnoreMouse="1" Overlapped="1" NewWindowDepth="12"/>
 
         <!-- Bottom-right Collectibles & Zone Progress button (100% opaque high-contrast frame!) -->
         <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-182" TAnchorPoint="1" TAnchorOffset="-82" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="-44" Name="BtnProgressBack" Sprite="BasicSprites:BlackFill" BGColor="ff091b2b" Picture="1" IgnoreMouse="1" Overlapped="1" NewWindowDepth="10">
@@ -249,18 +276,186 @@
             <Control Class="Window" LAnchorPoint="0" LAnchorOffset="16" TAnchorPoint="0" TAnchorOffset="46" RAnchorPoint="1" RAnchorOffset="-16" BAnchorPoint="1" BAnchorOffset="-16" Name="NewsBody" Font="CRB_InterfaceSmall" TextColor="UI_TextHoloBody" DT_WORDBREAK="1" VScroll="1" AutoHideScroll="1"/>
         </Control>
 
-        <!-- Bottom-right expandable Collectibles & Node Progress Drawer (opens right above BtnProgress!) -->
-        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-404" TAnchorPoint="1" TAnchorOffset="-548" RAnchorPoint="1" RAnchorOffset="-12" BAnchorPoint="1" BAnchorOffset="-80" Name="ProgressWindow" Sprite="BasicSprites:BlackFill" BGColor="f2051220" Picture="1" Visible="0" SwallowMouseClicks="1" InterruptControl="1" Overlapped="1" NewWindowDepth="13">
-            <Event Name="MouseWheel" Function="OnProgressWheel"/>
+        <!-- Large Centered Raids & Dungeons Journal Window (3-pane: Bosses+Icons | Loot+Icons | Live 3D Boss Model!) -->
+        <Control Class="Window" LAnchorPoint="0.5" LAnchorOffset="-540" TAnchorPoint="0.5" TAnchorOffset="-305" RAnchorPoint="0.5" RAnchorOffset="540" BAnchorPoint="0.5" BAnchorOffset="305" Name="InstancesWindow" Sprite="BasicSprites:BlackFill" BGColor="f5051220" Picture="1" Visible="0" SwallowMouseClicks="1" InterruptControl="1" Overlapped="1" NewWindowDepth="15">
+            <Event Name="MouseWheel" Function="OnInstancesWheel"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="-12" TAnchorPoint="0" TAnchorOffset="-12" RAnchorPoint="1" RAnchorOffset="12" BAnchorPoint="1" BAnchorOffset="12" Name="InstancesFrame" Sprite="BK3:UI_BK3_Holo_Framing_2" Picture="1" IgnoreMouse="1" NoClip="1"/>
+            <!-- Header -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="16" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="1" RAnchorOffset="-350" BAnchorPoint="0" BAnchorOffset="36" Name="InstancesTitle" Font="CRB_HeaderMedium_O" Text="Raids &amp; Dungeons Journal" TextColor="UI_WindowTitleYellow" DT_VCENTER="1"/>
+            <Control Class="EditBox" LAnchorPoint="1" LAnchorOffset="-344" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="1" RAnchorOffset="-54" BAnchorPoint="0" BAnchorOffset="36" Name="JournalSearchInput" Template="Holo_InputBox" UseTemplateBG="1" Font="CRB_InterfaceSmall" TextColor="UI_TextHoloBody" Prompt="Search boss or item..." PromptColor="ff7ca0b8" Border="1" MaxTextLength="48" DT_VCENTER="1">
+                <Event Name="EditBoxChanged" Function="OnJournalSearchChanged"/>
+            </Control>
+            <Control Class="Button" Base="BK3:btnHolo_Close" LAnchorPoint="1" LAnchorOffset="-42" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="0" BAnchorOffset="40" Name="InstancesClose" WindowSoundTemplate="CloseWindowPhys"><Event Name="ButtonSignal" Function="OnInstancesClose"/></Control>
+            <!-- Top Tabs: Dungeons | Raids | World Bosses -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="42" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="0" BAnchorOffset="74" Name="JournalTabBar" Sprite="BasicSprites:BlackFill" BGColor="cc071929" Picture="1">
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="158" BAnchorPoint="1" BAnchorOffset="-3" Name="JTab_Dungeon" Font="CRB_InterfaceMedium_B" Text="Dungeons" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnJournalTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="156" BAnchorPoint="1" BAnchorOffset="-1" Name="JTabLine_Dungeon" BGColor="ffffd166" Picture="1" IgnoreMouse="1"/>
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="164" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="318" BAnchorPoint="1" BAnchorOffset="-3" Name="JTab_Raid" Font="CRB_InterfaceMedium_B" Text="Raids" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnJournalTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="166" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="316" BAnchorPoint="1" BAnchorOffset="-1" Name="JTabLine_Raid" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="324" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="486" BAnchorPoint="1" BAnchorOffset="-3" Name="JTab_WorldBoss" Font="CRB_InterfaceMedium_B" Text="World Bosses" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnJournalTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="326" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="484" BAnchorPoint="1" BAnchorOffset="-1" Name="JTabLine_WorldBoss" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+                <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-426" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-372" BAnchorPoint="1" BAnchorOffset="0" Name="JModeLabel" Font="CRB_InterfaceSmall_BB" Text="MODE:" TextColor="ff8eb0c6" DT_RIGHT="1" DT_VCENTER="1" IgnoreMouse="1"/>
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-366" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="1" RAnchorOffset="-304" BAnchorPoint="1" BAnchorOffset="-3" Name="JMode_all" Font="CRB_InterfaceSmall_BB" Text="All" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" Tooltip="Show all difficulties" TooltipType="OnCursor" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnJournalMode"/></Control>
+                <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-364" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="1" RAnchorOffset="-306" BAnchorPoint="1" BAnchorOffset="-1" Name="JModeLine_all" BGColor="ff3be0ff" Picture="1" IgnoreMouse="1"/>
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-298" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="1" RAnchorOffset="-214" BAnchorPoint="1" BAnchorOffset="-3" Name="JMode_normal" Font="CRB_InterfaceSmall_BB" Text="Normal" NormalTextColor="ff52ff9b" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" Tooltip="Normal mode" TooltipType="OnCursor" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnJournalMode"/></Control>
+                <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-296" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="1" RAnchorOffset="-216" BAnchorPoint="1" BAnchorOffset="-1" Name="JModeLine_normal" BGColor="ff52ff9b" Picture="1" IgnoreMouse="1" Visible="0"/>
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-208" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="1" RAnchorOffset="-112" BAnchorPoint="1" BAnchorOffset="-3" Name="JMode_vet" Font="CRB_InterfaceSmall_BB" Text="Veteran" NormalTextColor="ffffd166" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" Tooltip="Veteran dungeons (5-man Lvl 50, i78/i80)" TooltipType="OnCursor" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnJournalMode"/></Control>
+                <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-206" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="1" RAnchorOffset="-114" BAnchorPoint="1" BAnchorOffset="-1" Name="JModeLine_vet" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-106" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="-3" Name="JMode_hard" Font="CRB_InterfaceSmall_BB" Text="Prime" NormalTextColor="ffff6b81" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" Tooltip="Prime scaling dungeons (5-man Lvl 50, i5 / i85)" TooltipType="OnCursor" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnJournalMode"/></Control>
+                <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-104" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="1" BAnchorOffset="-1" Name="JModeLine_hard" BGColor="ffff6b81" Picture="1" IgnoreMouse="1" Visible="0"/>
+                <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-320" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="0" Name="JModeWBHint" Font="CRB_InterfaceSmall_BB" Text="Open World (20–40+ players)" TextColor="ffff98a6" DT_RIGHT="1" DT_VCENTER="1" IgnoreMouse="1" Visible="0"/>
+            </Control>
+            <!-- View 1: Visual Card Grid -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="80" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="1" BAnchorOffset="-14" Name="JournalGridPane" VScroll="1" AutoHideScroll="0" IgnoreMouse="0">
+                <Event Name="MouseWheel" Function="OnInstancesWheel"/>
+            </Control>
+            <!-- View 2: Encounter Detail Split-Pane (Left: Bosses | Right: Loot Table) -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="80" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="1" BAnchorOffset="-14" Name="JournalDetailPane" Visible="0">
+                <!-- Sub-header -->
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="38" Sprite="BasicSprites:BlackFill" BGColor="dd081c2e" Picture="1">
+                    <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="0" RAnchorOffset="88" BAnchorPoint="1" BAnchorOffset="-4" Name="JBtnBack" Font="CRB_InterfaceSmall_B" Text="&lt;- Back" NormalTextColor="ffffe066" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnJournalBack"/></Control>
+                    <Control Class="Window" LAnchorPoint="0" LAnchorOffset="98" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-310" BAnchorPoint="1" BAnchorOffset="0" Name="JDetailTitle" Font="CRB_InterfaceLarge_B" Text="" TextColor="UI_WindowTitleYellow" DT_VCENTER="1"/>
+                    <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-306" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-196" BAnchorPoint="1" BAnchorOffset="0" Name="JDetailProg" Font="CRB_InterfaceSmall_BB" Text="" TextColor="ff52ff9b" DT_CENTER="1" DT_VCENTER="1"/>
+                    <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-192" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-98" BAnchorPoint="1" BAnchorOffset="-4" Name="JBtnOpenMap" Font="CRB_InterfaceSmall_B" Text="Open Map" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnJournalOpenMap"/></Control>
+                    <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-94" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="-4" Name="JBtnEntrance" Font="CRB_InterfaceSmall_B" Text="Entrance" NormalTextColor="ff9ee4ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnJournalEntrance"/></Control>
+                </Control>
+                <!-- Left Column: Boss List -->
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="44" RAnchorPoint="0" RAnchorOffset="278" BAnchorPoint="1" BAnchorOffset="0" Sprite="BasicSprites:BlackFill" BGColor="bb061422" Picture="1">
+                    <Control Class="Window" LAnchorPoint="0" LAnchorOffset="8" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-8" BAnchorPoint="0" BAnchorOffset="24" Font="CRB_InterfaceSmall_BB" Text="BOSSES" TextColor="ffff98a6" DT_VCENTER="1"/>
+                    <Control Class="Window" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="26" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="-4" Name="JournalBossList" VScroll="1" AutoHideScroll="0" IgnoreMouse="0">
+                        <Event Name="MouseWheel" Function="OnJournalBossWheel"/>
+                    </Control>
+                </Control>
+                <!-- Center Column: Selected Boss Loot Table -->
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="286" TAnchorPoint="0" TAnchorOffset="44" RAnchorPoint="1" RAnchorOffset="-234" BAnchorPoint="1" BAnchorOffset="0" Sprite="BasicSprites:BlackFill" BGColor="bb061422" Picture="1">
+                    <Control Class="Window" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-224" BAnchorPoint="0" BAnchorOffset="32" Name="JBossHeader" Font="CRB_InterfaceMedium_BB" Text="Select a Boss" TextColor="ffffd166" DT_VCENTER="1"/>
+                    <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-218" TAnchorPoint="0" TAnchorOffset="5" RAnchorPoint="1" RAnchorOffset="-116" BAnchorPoint="0" BAnchorOffset="31" Name="JBtnMarkKilled" Font="CRB_InterfaceSmall_B" Text="Mark Killed" NormalTextColor="ff52ff9b" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnJournalToggleKilled"/></Control>
+                    <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-112" TAnchorPoint="0" TAnchorOffset="5" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="0" BAnchorOffset="31" Name="JBtnLocateBoss" Font="CRB_InterfaceSmall_B" Text="Locate Boss" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnJournalLocateBoss"/></Control>
+                    <Control Class="Window" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="36" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="1" BAnchorOffset="-6" Name="JournalLootList" VScroll="1" AutoHideScroll="0" IgnoreMouse="0">
+                        <Event Name="MouseWheel" Function="OnJournalLootWheel"/>
+                    </Control>
+                </Control>
+                <!-- Far Right Column: Live Interactive 3D Boss Model (always Camera="Target" / auto-fit!) -->
+                <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-226" TAnchorPoint="0" TAnchorOffset="44" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="JournalModelPane" Sprite="BasicSprites:BlackFill" BGColor="dd061422" Picture="1">
+                    <Control Class="Window" LAnchorPoint="0" LAnchorOffset="8" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-8" BAnchorPoint="0" BAnchorOffset="24" Font="CRB_InterfaceSmall_BB" Text="3D BOSS MODEL" TextColor="ffff98a6" DT_CENTER="1" DT_VCENTER="1"/>
+                    <Control Class="CostumeWindow" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="28" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="1" BAnchorOffset="-46" Name="BossModel3D" Camera="Target" Animated="1" BGColor="00000000" IgnoreMouse="0"/>
+                    <Control Class="Window" LAnchorPoint="0" LAnchorOffset="8" TAnchorPoint="1" TAnchorOffset="-42" RAnchorPoint="1" RAnchorOffset="-8" BAnchorPoint="1" BAnchorOffset="-22" Name="BossModelName" Font="CRB_InterfaceSmall_B" Text="" TextColor="ffffe066" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1"/>
+                    <Control Class="Window" LAnchorPoint="0" LAnchorOffset="8" TAnchorPoint="1" TAnchorOffset="-22" RAnchorPoint="1" RAnchorOffset="-8" BAnchorPoint="1" BAnchorOffset="-4" Font="CRB_InterfaceSmall" Text="Drag to rotate • Wheel to zoom" TextColor="ff8eb0c6" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1"/>
+                </Control>
+            </Control>
+        </Control>
+
+        <!-- Large Centered Raid / Dungeon / Endgame Zone Prequests Journal (matches Raids & Dungeons & Progress!) -->
+        <Control Class="Window" LAnchorPoint="0.5" LAnchorOffset="-540" TAnchorPoint="0.5" TAnchorOffset="-305" RAnchorPoint="0.5" RAnchorOffset="540" BAnchorPoint="0.5" BAnchorOffset="305" Name="PrequestsWindow" Sprite="BasicSprites:BlackFill" BGColor="f5051220" Picture="1" Visible="0" SwallowMouseClicks="1" InterruptControl="1" Overlapped="1" NewWindowDepth="15">
+            <Event Name="MouseWheel" Function="OnPrequestsWheel"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" IgnoreMouse="1"/>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="-12" TAnchorPoint="0" TAnchorOffset="-12" RAnchorPoint="1" RAnchorOffset="12" BAnchorPoint="1" BAnchorOffset="12" Name="PrequestsFrame" Sprite="BK3:UI_BK3_Holo_Framing_2" Picture="1" IgnoreMouse="1" NoClip="1"/>
+            <!-- Header -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="16" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="1" RAnchorOffset="-320" BAnchorPoint="0" BAnchorOffset="36" Name="PrequestsTitle" Font="CRB_HeaderMedium_O" Text="Prequests &amp; Attunements" TextColor="ff7ee7ff" DT_VCENTER="1"/>
+            <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-316" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="1" RAnchorOffset="-52" BAnchorPoint="0" BAnchorOffset="36" Name="PrequestsSummary" Font="CRB_InterfaceSmall_BB" Text="" TextColor="ff52ff9b" DT_RIGHT="1" DT_VCENTER="1"/>
+            <Control Class="Button" Base="BK3:btnHolo_Close" LAnchorPoint="1" LAnchorOffset="-42" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="0" BAnchorOffset="40" Name="PrequestsClose" WindowSoundTemplate="CloseWindowPhys"><Event Name="ButtonSignal" Function="OnPrequestsClose"/></Control>
+            <!-- Top Tabs -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="42" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="0" BAnchorOffset="74" Name="PrequestsTabBar" Sprite="BasicSprites:BlackFill" BGColor="cc071929" Picture="1">
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="108" BAnchorPoint="1" BAnchorOffset="-3" Name="PQTab_all" Font="CRB_InterfaceSmall_BB" Text="All" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnPrequestsTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="106" BAnchorPoint="1" BAnchorOffset="-1" Name="PQTabLine_all" BGColor="ffffd166" Picture="1" IgnoreMouse="1"/>
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="114" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="238" BAnchorPoint="1" BAnchorOffset="-3" Name="PQTab_raids" Font="CRB_InterfaceSmall_BB" Text="Raids" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnPrequestsTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="116" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="236" BAnchorPoint="1" BAnchorOffset="-1" Name="PQTabLine_raids" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="244" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="376" BAnchorPoint="1" BAnchorOffset="-3" Name="PQTab_dung" Font="CRB_InterfaceSmall_BB" Text="Dungeons" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnPrequestsTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="246" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="374" BAnchorPoint="1" BAnchorOffset="-1" Name="PQTabLine_dung" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="382" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="518" BAnchorPoint="1" BAnchorOffset="-3" Name="PQTab_prime" Font="CRB_InterfaceSmall_BB" Text="Prime (50)" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnPrequestsTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="384" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="516" BAnchorPoint="1" BAnchorOffset="-1" Name="PQTabLine_prime" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="524" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="680" BAnchorPoint="1" BAnchorOffset="-3" Name="PQTab_zones" Font="CRB_InterfaceSmall_BB" Text="Endgame Zones" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnPrequestsTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="526" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="678" BAnchorPoint="1" BAnchorOffset="-1" Name="PQTabLine_zones" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-118" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="1" BAnchorOffset="-3" Name="PrequestsHideDoneBtn" Font="CRB_InterfaceSmall_B" Text="Show All" NormalTextColor="ff9ee4ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnPrequestsHideDone"/></Control>
+            </Control>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="80" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="1" BAnchorOffset="-14" Name="PrequestsBody" VScroll="1" AutoHideScroll="0" IgnoreMouse="0">
+                <Event Name="MouseWheel" Function="OnPrequestsWheel"/>
+            </Control>
+        </Control>
+
+        <!-- Large Centered Zone Progress & Collectibles Journal Window (matches Raids & Dungeons Journal!) -->
+        <Control Class="Window" LAnchorPoint="0.5" LAnchorOffset="-540" TAnchorPoint="0.5" TAnchorOffset="-305" RAnchorPoint="0.5" RAnchorOffset="540" BAnchorPoint="0.5" BAnchorOffset="305" Name="ProgressWindow" Sprite="BasicSprites:BlackFill" BGColor="f5051220" Picture="1" Visible="0" SwallowMouseClicks="1" InterruptControl="1" Overlapped="1" NewWindowDepth="15">
+            <Event Name="MouseWheel" Function="OnProgressGridWheel"/>
             <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" IgnoreMouse="1"/>
             <Control Class="Window" LAnchorPoint="0" LAnchorOffset="-12" TAnchorPoint="0" TAnchorOffset="-12" RAnchorPoint="1" RAnchorOffset="12" BAnchorPoint="1" BAnchorOffset="12" Name="ProgressFrame" Sprite="BK3:UI_BK3_Holo_Framing_2" Picture="1" IgnoreMouse="1" NoClip="1"/>
-            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="12" TAnchorPoint="0" TAnchorOffset="8" RAnchorPoint="1" RAnchorOffset="-224" BAnchorPoint="0" BAnchorOffset="32" Name="ProgressTitle" Font="CRB_InterfaceMedium_BB" Text="Progress &amp; Locations" TextColor="UI_WindowTitleYellow" DT_VCENTER="1"/>
-            <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-220" TAnchorPoint="0" TAnchorOffset="8" RAnchorPoint="1" RAnchorOffset="-136" BAnchorPoint="0" BAnchorOffset="32" Name="ProgressHideDoneBtn" Font="CRB_InterfaceSmall_B" Text="Show All" NormalTextColor="ff9ee4ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" Tooltip="Toggle showing only uncompleted items" TooltipType="OnCursor" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnProgressHideDoneToggle"/></Control>
-            <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-132" TAnchorPoint="0" TAnchorOffset="8" RAnchorPoint="1" RAnchorOffset="-42" BAnchorPoint="0" BAnchorOffset="32" Name="ProgressScopeBtn" Font="CRB_InterfaceSmall_B" Text="Zone" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnProgressScopeToggle"/></Control>
-            <Control Class="Button" Base="BK3:btnHolo_Close" LAnchorPoint="1" LAnchorOffset="-38" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="0" BAnchorOffset="36" Name="ProgressClose" WindowSoundTemplate="CloseWindowPhys"><Event Name="ButtonSignal" Function="OnProgressClose"/></Control>
-            <!-- Single scrollable accordion: click a category to expand its exact node positions! -->
-            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="38" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="-10" Name="ProgressBody" VScroll="1" AutoHideScroll="0" IgnoreMouse="0">
-                <Event Name="MouseWheel" Function="OnProgressWheel"/>
+            <!-- Header -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="16" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="1" RAnchorOffset="-520" BAnchorPoint="0" BAnchorOffset="36" Name="ProgressTitle" Font="CRB_HeaderMedium_O" Text="Zone Progress &amp; Collectibles" TextColor="UI_WindowTitleYellow" DT_VCENTER="1"/>
+            <Control Class="EditBox" LAnchorPoint="1" LAnchorOffset="-514" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="1" RAnchorOffset="-248" BAnchorPoint="0" BAnchorOffset="36" Name="ProgressSearchInput" Template="Holo_InputBox" UseTemplateBG="1" Font="CRB_InterfaceSmall" TextColor="UI_TextHoloBody" Prompt="Search zone or item..." PromptColor="ff7ca0b8" Border="1" MaxTextLength="48" DT_VCENTER="1">
+                <Event Name="EditBoxChanged" Function="OnProgressSearchChanged"/>
+            </Control>
+            <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-242" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="1" RAnchorOffset="-52" BAnchorPoint="0" BAnchorOffset="36" Name="ProgressAPBadge" Font="CRB_InterfaceSmall_BB" Text="" TextColor="ff52ff9b" DT_RIGHT="1" DT_VCENTER="1"/>
+            <Control Class="Button" Base="BK3:btnHolo_Close" LAnchorPoint="1" LAnchorOffset="-42" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="0" BAnchorOffset="40" Name="ProgressClose" WindowSoundTemplate="CloseWindowPhys"><Event Name="ButtonSignal" Function="OnProgressClose"/></Control>
+            <!-- Top Continent Tabs + Quick Actions -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="42" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="0" BAnchorOffset="74" Name="ProgressTabBar" Sprite="BasicSprites:BlackFill" BGColor="cc071929" Picture="1">
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="94" BAnchorPoint="1" BAnchorOffset="-3" Name="PTab_All" Font="CRB_InterfaceSmall_BB" Text="All" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnProgressTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="92" BAnchorPoint="1" BAnchorOffset="-1" Name="PTabLine_All" BGColor="ffffd166" Picture="1" IgnoreMouse="1"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="98" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="194" BAnchorPoint="1" BAnchorOffset="-3" Name="PTab_Olyssia" Font="CRB_InterfaceSmall_BB" Text="Olyssia" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnProgressTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="100" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="192" BAnchorPoint="1" BAnchorOffset="-1" Name="PTabLine_Olyssia" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="198" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="290" BAnchorPoint="1" BAnchorOffset="-3" Name="PTab_Alizar" Font="CRB_InterfaceSmall_BB" Text="Alizar" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnProgressTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="200" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="288" BAnchorPoint="1" BAnchorOffset="-1" Name="PTabLine_Alizar" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="294" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="386" BAnchorPoint="1" BAnchorOffset="-3" Name="PTab_Isigrol" Font="CRB_InterfaceSmall_BB" Text="Isigrol" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnProgressTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="296" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="384" BAnchorPoint="1" BAnchorOffset="-1" Name="PTabLine_Isigrol" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="390" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="488" BAnchorPoint="1" BAnchorOffset="-3" Name="PTab_Arcterra" Font="CRB_InterfaceSmall_BB" Text="Arcterra" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnProgressTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="392" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="486" BAnchorPoint="1" BAnchorOffset="-1" Name="PTabLine_Arcterra" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="492" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="584" BAnchorPoint="1" BAnchorOffset="-3" Name="PTab_Farside" Font="CRB_InterfaceSmall_BB" Text="Farside" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnProgressTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="494" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="582" BAnchorPoint="1" BAnchorOffset="-1" Name="PTabLine_Farside" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="588" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="684" BAnchorPoint="1" BAnchorOffset="-3" Name="PTab_HalonRing" Font="CRB_InterfaceSmall_BB" Text="Halon" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnProgressTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="590" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="682" BAnchorPoint="1" BAnchorOffset="-1" Name="PTabLine_HalonRing" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="688" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="784" BAnchorPoint="1" BAnchorOffset="-3" Name="PTab_Coralus" Font="CRB_InterfaceSmall_BB" Text="Islands" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnProgressTab"/></Control>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="690" TAnchorPoint="1" TAnchorOffset="-3" RAnchorPoint="0" RAnchorOffset="782" BAnchorPoint="1" BAnchorOffset="-1" Name="PTabLine_Coralus" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-224" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="1" RAnchorOffset="-120" BAnchorPoint="1" BAnchorOffset="-3" Name="ProgressBtnCurZone" Font="CRB_InterfaceSmall_B" Text="Current Zone" NormalTextColor="ffffe066" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnProgressCurZone"/></Control>
+                <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-114" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="1" BAnchorOffset="-3" Name="ProgressHideDoneBtn" Font="CRB_InterfaceSmall_B" Text="Show All" NormalTextColor="ff9ee4ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" Tooltip="Toggle showing only uncollected items" TooltipType="OnCursor" WindowSoundTemplate="TogglePhys02"><Event Name="ButtonSignal" Function="OnProgressHideDoneToggle"/></Control>
+            </Control>
+            <!-- View 1: Stretched Full-Width Zone Progress Rows (Left: Zone Button | Right: 10 Feature Icons & X/X) -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="80" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="0" BAnchorOffset="106" Name="ProgressColHeader" Sprite="BasicSprites:BlackFill" BGColor="dd081c2e" Picture="1" IgnoreMouse="1">
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="398" BAnchorPoint="1" BAnchorOffset="0" Font="CRB_InterfaceSmall_BB" Text="ZONE &amp; OVERALL PROGRESS" TextColor="ffffe066" DT_VCENTER="1"/>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="406" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="466" BAnchorPoint="1" BAnchorOffset="0" Font="CRB_InterfaceSmall_B" Text="QT" TextColor="ffffe066" DT_CENTER="1" DT_VCENTER="1"/>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="468" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="528" BAnchorPoint="1" BAnchorOffset="0" Font="CRB_InterfaceSmall_B" Text="DC" TextColor="ff3be0ff" DT_CENTER="1" DT_VCENTER="1"/>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="530" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="590" BAnchorPoint="1" BAnchorOffset="0" Font="CRB_InterfaceSmall_B" Text="JRN" TextColor="ff70e8ff" DT_CENTER="1" DT_VCENTER="1"/>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="592" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="652" BAnchorPoint="1" BAnchorOffset="0" Font="CRB_InterfaceSmall_B" Text="TALE" TextColor="ffc792ff" DT_CENTER="1" DT_VCENTER="1"/>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="654" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="714" BAnchorPoint="1" BAnchorOffset="0" Font="CRB_InterfaceSmall_B" Text="CHG" TextColor="ffffb347" DT_CENTER="1" DT_VCENTER="1"/>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="716" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="776" BAnchorPoint="1" BAnchorOffset="0" Font="CRB_InterfaceSmall_B" Text="TAXI" TextColor="ffffd166" DT_CENTER="1" DT_VCENTER="1"/>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="778" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="838" BAnchorPoint="1" BAnchorOffset="0" Font="CRB_InterfaceSmall_B" Text="PATH" TextColor="ff6fe378" DT_CENTER="1" DT_VCENTER="1"/>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="840" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="900" BAnchorPoint="1" BAnchorOffset="0" Font="CRB_InterfaceSmall_B" Text="BOSS" TextColor="ffff5c6c" DT_CENTER="1" DT_VCENTER="1"/>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="902" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="962" BAnchorPoint="1" BAnchorOffset="0" Font="CRB_InterfaceSmall_B" Text="EVT" TextColor="ff5ce1e6" DT_CENTER="1" DT_VCENTER="1"/>
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="964" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="1024" BAnchorPoint="1" BAnchorOffset="0" Font="CRB_InterfaceSmall_B" Text="INST" TextColor="ff4fe3a5" DT_CENTER="1" DT_VCENTER="1"/>
+            </Control>
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="108" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="1" BAnchorOffset="-14" Name="ProgressGridPane" VScroll="1" AutoHideScroll="0" IgnoreMouse="0">
+                <Event Name="MouseWheel" Function="OnProgressGridWheel"/>
+            </Control>
+            <!-- View 2: Zone Detail Split-Pane (Left: Collectible Categories | Right: Items & Waypoints) -->
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="0" TAnchorOffset="80" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="1" BAnchorOffset="-14" Name="ProgressDetailPane" Visible="0">
+                <!-- Sub-header -->
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="38" Sprite="BasicSprites:BlackFill" BGColor="dd081c2e" Picture="1">
+                    <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="0" RAnchorOffset="90" BAnchorPoint="1" BAnchorOffset="-4" Name="PBtnBack" Font="CRB_InterfaceSmall_B" Text="&lt;- Back" NormalTextColor="ffffe066" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnProgressBack"/></Control>
+                    <Control Class="Window" LAnchorPoint="0" LAnchorOffset="100" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-360" BAnchorPoint="1" BAnchorOffset="0" Name="PDetailTitle" Font="CRB_InterfaceLarge_B" Text="" TextColor="UI_WindowTitleYellow" DT_VCENTER="1"/>
+                    <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-356" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-120" BAnchorPoint="1" BAnchorOffset="0" Name="PDetailProg" Font="CRB_InterfaceSmall_BB" Text="" TextColor="ff52ff9b" DT_RIGHT="1" DT_VCENTER="1"/>
+                    <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-112" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="-4" Name="PBtnOpenMap" Font="CRB_InterfaceSmall_B" Text="Show on Map" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02"><Event Name="ButtonSignal" Function="OnProgressOpenMap"/></Control>
+                </Control>
+                <!-- Left Column: Collectible Categories -->
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="44" RAnchorPoint="0" RAnchorOffset="296" BAnchorPoint="1" BAnchorOffset="0" Sprite="BasicSprites:BlackFill" BGColor="bb061422" Picture="1">
+                    <Control Class="Window" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="0" BAnchorOffset="24" Font="CRB_InterfaceSmall_BB" Text="COLLECTIBLES &amp; CONTENT" TextColor="ff7ee7ff" DT_VCENTER="1"/>
+                    <Control Class="Window" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="26" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="-4" Name="ProgressCatList" VScroll="1" AutoHideScroll="0" IgnoreMouse="0">
+                        <Event Name="MouseWheel" Function="OnProgressCatWheel"/>
+                    </Control>
+                </Control>
+                <!-- Right Column: Items in Selected Category -->
+                <Control Class="Window" LAnchorPoint="0" LAnchorOffset="304" TAnchorPoint="0" TAnchorOffset="44" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Sprite="BasicSprites:BlackFill" BGColor="bb061422" Picture="1">
+                    <Control Class="Window" LAnchorPoint="0" LAnchorOffset="12" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-180" BAnchorPoint="0" BAnchorOffset="30" Name="PItemHeader" Font="CRB_InterfaceMedium_BB" Text="Select a category" TextColor="ffffd166" DT_VCENTER="1"/>
+                    <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-176" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-12" BAnchorPoint="0" BAnchorOffset="30" Name="PItemHint" Font="CRB_InterfaceSmall" Text="Click any entry to locate" TextColor="ff8eb0c6" DT_RIGHT="1" DT_VCENTER="1"/>
+                    <Control Class="Window" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="34" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="1" BAnchorOffset="-6" Name="ProgressItemList" VScroll="1" AutoHideScroll="0" IgnoreMouse="0">
+                        <Event Name="MouseWheel" Function="OnProgressItemWheel"/>
+                    </Control>
+                </Control>
             </Control>
         </Control>
 
@@ -279,7 +474,159 @@
         <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="Icon" Picture="1" IgnoreMouse="1"/>
     </Form>
 
-    <!-- Reusable Progress Category Bar Row (clickable to expand node positions!) -->
+    <!-- Reusable Journal Instance Card (with real preview image & X/X Bosses!) -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="210" BAnchorPoint="0" BAnchorOffset="178" Name="JournalCard" Sprite="BasicSprites:BlackFill" BGColor="ee091d2f" Picture="1">
+        <Event Name="MouseWheel" Function="OnInstancesWheel"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="2" Name="CardBorderTop" BGColor="ff226a8c" Picture="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="1" TAnchorOffset="-2" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="CardBorderBot" BGColor="ff226a8c" Picture="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="2" BAnchorPoint="1" BAnchorOffset="0" Name="CardBorderL" BGColor="ff226a8c" Picture="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-2" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="CardBorderR" BGColor="ff226a8c" Picture="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="0" BAnchorOffset="118" Name="CardImgBg" Sprite="BasicSprites:BlackFill" BGColor="ff040c16" Picture="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="0" BAnchorOffset="118" Name="CardImg" Picture="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="8" TAnchorPoint="0" TAnchorOffset="122" RAnchorPoint="1" RAnchorOffset="-8" BAnchorPoint="0" BAnchorOffset="148" Name="CardTitle" Font="CRB_InterfaceSmall_BB" Text="" TextColor="ffffe066" DT_VCENTER="1" DT_WORDBREAK="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="8" TAnchorPoint="0" TAnchorOffset="150" RAnchorPoint="1" RAnchorOffset="-92" BAnchorPoint="1" BAnchorOffset="-4" Name="CardLvl" Font="CRB_InterfaceSmall" Text="" TextColor="ff8eb0c6" DT_VCENTER="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-90" TAnchorPoint="0" TAnchorOffset="150" RAnchorPoint="1" RAnchorOffset="-8" BAnchorPoint="1" BAnchorOffset="-4" Name="CardProg" Font="CRB_InterfaceSmall_BB" Text="" TextColor="ff52ff9b" DT_RIGHT="1" DT_VCENTER="1" IgnoreMouse="1"/>
+        <Control Class="Button" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="CardBtn" Text="" BGColor="00000000" Picture="0" WindowSoundTemplate="PushbuttonDigi02">
+            <Event Name="ButtonSignal" Function="OnJournalCardClick"/>
+            <Event Name="MouseWheel" Function="OnInstancesWheel"/>
+        </Control>
+    </Form>
+
+    <!-- Reusable Journal Boss List Row (left pane, with live 3D Boss Portrait Icon!) -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="46" Name="JournalBossRow">
+        <Event Name="MouseWheel" Function="OnJournalBossWheel"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="0" RAnchorOffset="3" BAnchorPoint="1" BAnchorOffset="-2" Name="BossSelBar" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-1" Name="BossBtn" Text="" WindowSoundTemplate="TogglePhys02">
+            <Event Name="ButtonSignal" Function="OnJournalBossClick"/>
+            <Event Name="MouseWheel" Function="OnJournalBossWheel"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="9" TAnchorPoint="0" TAnchorOffset="5" RAnchorPoint="0" RAnchorOffset="45" BAnchorPoint="0" BAnchorOffset="41" Name="BossIconFrame" Sprite="BasicSprites:BlackFill" BGColor="ff050d16" Picture="1" IgnoreMouse="1" NewWindowDepth="2">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="1" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-2" Name="BossIconFallback" Sprite="CRB_MinimapSprites:sprMM_TargetCreature" Picture="1" IgnoreMouse="1"/>
+            <Control Class="CostumeWindow" LAnchorPoint="0" LAnchorOffset="1" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-1" BAnchorPoint="1" BAnchorOffset="-1" Name="BossPortrait" Camera="Target" Animated="0" DisableZoom="1" DisableRotate="1" IgnoreMouse="1"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="51" TAnchorPoint="0" TAnchorOffset="5" RAnchorPoint="1" RAnchorOffset="-24" BAnchorPoint="0" BAnchorOffset="24" Name="BossName" Font="CRB_InterfaceSmall_BB" Text="" TextColor="ffeaf6ff" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="51" TAnchorPoint="0" TAnchorOffset="23" RAnchorPoint="1" RAnchorOffset="-24" BAnchorPoint="1" BAnchorOffset="-4" Name="BossMeta" Font="CRB_InterfaceSmall" Text="" TextColor="ff8eb0c6" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-22" TAnchorPoint="0" TAnchorOffset="12" RAnchorPoint="1" RAnchorOffset="-5" BAnchorPoint="0" BAnchorOffset="32" Name="BossCheck" Font="CRB_InterfaceMedium_B" Text="" TextColor="ff52ff9b" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+    </Form>
+
+    <!-- Reusable Journal Loot Row (right pane, with real WildStar Item Icon & native Tooltip!) -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="36" Name="JournalLootRow">
+        <Event Name="MouseWheel" Function="OnJournalLootWheel"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="0" RAnchorOffset="6" BAnchorPoint="1" BAnchorOffset="-2" Name="QualStripe" BGColor="ff38b6ff" Picture="1" IgnoreMouse="1"/>
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-1" Name="LootBtn" Text="" TooltipType="Dynamic" WindowSoundTemplate="PushbuttonDigi02">
+            <Event Name="ButtonSignal" Function="OnJournalLootClick"/>
+            <Event Name="GenerateTooltip" Function="OnJournalLootTooltip"/>
+            <Event Name="MouseWheel" Function="OnJournalLootWheel"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="11" TAnchorPoint="0" TAnchorOffset="4" RAnchorPoint="0" RAnchorOffset="39" BAnchorPoint="0" BAnchorOffset="32" Name="LootIconFrame" Sprite="BasicSprites:BlackFill" BGColor="ff050d16" Picture="1" IgnoreMouse="1" NewWindowDepth="2">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="1" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-1" BAnchorPoint="1" BAnchorOffset="-1" Name="LootIcon" Picture="1" IgnoreMouse="1"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="46" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="88" BAnchorPoint="1" BAnchorOffset="0" Name="LootIlvl" Font="CRB_InterfaceSmall_B" Text="" TextColor="ff8eb0c6" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="88" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-92" BAnchorPoint="1" BAnchorOffset="0" Name="LootName" Font="CRB_InterfaceSmall_B" Text="" TextColor="ffffffff" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-88" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="0" Name="LootQual" Font="CRB_InterfaceSmall" Text="" TextColor="ff8eb0c6" DT_RIGHT="1" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+    </Form>
+
+    <!-- Reusable Stretched Full-Width Progress Zone Row (Left: Zone Button | Right: Feature Icons & X/X!) -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-16" BAnchorPoint="0" BAnchorOffset="58" Name="ProgressZoneCard" Sprite="BasicSprites:BlackFill" BGColor="ee091d2f" Picture="1">
+        <Event Name="MouseWheel" Function="OnProgressGridWheel"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="4" BAnchorPoint="1" BAnchorOffset="0" Name="ZBorderL" BGColor="ff226a8c" Picture="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="1" TAnchorOffset="-1" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="ZBorderBot" BGColor="44226a8c" Picture="1" IgnoreMouse="1"/>
+        <!-- Left side: clickable zone button with preview map, name, level, visited pill & overall progress bar -->
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="0" RAnchorOffset="398" BAnchorPoint="1" BAnchorOffset="-2" Name="CardBtn" Text="" WindowSoundTemplate="PushbuttonDigi02">
+            <Event Name="ButtonSignal" Function="OnProgressCardClick"/>
+            <Event Name="MouseWheel" Function="OnProgressGridWheel"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="6" RAnchorPoint="0" RAnchorOffset="80" BAnchorPoint="0" BAnchorOffset="52" Name="ZImgBg" Sprite="BasicSprites:BlackFill" BGColor="ff040c16" Picture="1" IgnoreMouse="1" NewWindowDepth="2">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="1" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-1" BAnchorPoint="1" BAnchorOffset="-1" Name="ZImg" Picture="1" IgnoreMouse="1"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="88" TAnchorPoint="0" TAnchorOffset="6" RAnchorPoint="0" RAnchorOffset="260" BAnchorPoint="0" BAnchorOffset="26" Name="ZTitle" Font="CRB_InterfaceMedium_BB" Text="" TextColor="ffffe066" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="262" TAnchorPoint="0" TAnchorOffset="6" RAnchorPoint="0" RAnchorOffset="330" BAnchorPoint="0" BAnchorOffset="26" Name="ZLvl" Font="CRB_InterfaceSmall" Text="" TextColor="ff8eb0c6" DT_RIGHT="1" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="334" TAnchorPoint="0" TAnchorOffset="8" RAnchorPoint="0" RAnchorOffset="392" BAnchorPoint="0" BAnchorOffset="24" Name="ZVisitedBadge" Sprite="BasicSprites:BlackFill" BGColor="dd041812" Picture="1" IgnoreMouse="1" Visible="0" NewWindowDepth="2">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Font="CRB_InterfaceSmall_B" Text="✓ Done" TextColor="ff52ff9b" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="88" TAnchorPoint="0" TAnchorOffset="29" RAnchorPoint="0" RAnchorOffset="326" BAnchorPoint="0" BAnchorOffset="38" BGColor="ff0d2030" Picture="1" IgnoreMouse="1" NewWindowDepth="2">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="ZBarFill" BGColor="ff3be0ff" Picture="1" IgnoreMouse="1"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="332" TAnchorPoint="0" TAnchorOffset="26" RAnchorPoint="0" RAnchorOffset="392" BAnchorPoint="0" BAnchorOffset="42" Name="ZSummary" Font="CRB_InterfaceSmall_B" Text="" TextColor="ff9ee4ff" DT_RIGHT="1" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="88" TAnchorPoint="0" TAnchorOffset="40" RAnchorPoint="0" RAnchorOffset="388" BAnchorPoint="0" BAnchorOffset="54" Name="ZFacText" Font="CRB_InterfaceSmall" Text="" TextColor="ff7ca0b8" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <!-- Right side container: filled dynamically with 10 aligned Feature Icon + X/X buttons -->
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="402" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="ZFeatPane" IgnoreMouse="0">
+            <Event Name="MouseWheel" Function="OnProgressGridWheel"/>
+        </Control>
+    </Form>
+
+    <!-- Reusable Feature Icon + X/X Badge Button inside ProgressZoneCard -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="60" BAnchorPoint="0" BAnchorOffset="52" Name="ProgressFeatCell">
+        <Event Name="MouseWheel" Function="OnProgressGridWheel"/>
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="1" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-1" BAnchorPoint="1" BAnchorOffset="-1" Name="FeatBtn" Text="" TooltipType="OnCursor" WindowSoundTemplate="PushbuttonDigi02">
+            <Event Name="ButtonSignal" Function="OnProgressCardClick"/>
+            <Event Name="MouseWheel" Function="OnProgressGridWheel"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0.5" LAnchorOffset="-11" TAnchorPoint="0" TAnchorOffset="6" RAnchorPoint="0.5" RAnchorOffset="11" BAnchorPoint="0" BAnchorOffset="28" Name="FeatIcon" Picture="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="29" RAnchorPoint="1" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-3" Name="FeatText" Font="CRB_InterfaceSmall_BB" Text="" TextColor="ffeaf6ff" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+    </Form>
+
+    <!-- Reusable Progress Category Row (left pane in Zone Detail view) -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="42" Name="ProgressCatRow">
+        <Event Name="MouseWheel" Function="OnProgressCatWheel"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="0" RAnchorOffset="3" BAnchorPoint="1" BAnchorOffset="-2" Name="CatSelBar" BGColor="ffffd166" Picture="1" IgnoreMouse="1" Visible="0"/>
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="4" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-1" Name="CatBtn" Text="" WindowSoundTemplate="TogglePhys02">
+            <Event Name="ButtonSignal" Function="OnProgressCatSelect"/>
+            <Event Name="MouseWheel" Function="OnProgressCatWheel"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="9" RAnchorPoint="0" RAnchorOffset="34" BAnchorPoint="0" BAnchorOffset="33" Name="RowIcon" Picture="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="40" TAnchorPoint="0" TAnchorOffset="5" RAnchorPoint="1" RAnchorOffset="-92" BAnchorPoint="0" BAnchorOffset="24" Name="RowLabel" Font="CRB_InterfaceSmall_BB" Text="" TextColor="UI_TextHoloBody" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-90" TAnchorPoint="0" TAnchorOffset="5" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="0" BAnchorOffset="24" Name="RowValue" Font="CRB_InterfaceSmall_B" Text="" TextColor="ffeaf6ff" DT_RIGHT="1" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="40" TAnchorPoint="0" TAnchorOffset="28" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="0" BAnchorOffset="35" BGColor="ff0d2030" Picture="1" IgnoreMouse="1" NewWindowDepth="2">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="BarFill" BGColor="ff3be0ff" Picture="1" IgnoreMouse="1"/>
+        </Control>
+    </Form>
+
+    <!-- Reusable Progress Collectible Item Row (right pane in Zone Detail view) -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="34" Name="ProgressItemRow">
+        <Event Name="MouseWheel" Function="OnProgressItemWheel"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="3" RAnchorPoint="0" RAnchorOffset="6" BAnchorPoint="1" BAnchorOffset="-3" Name="ItemStripe" BGColor="ff3be0ff" Picture="1" IgnoreMouse="1"/>
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-1" Name="ItemBtn" Text="" WindowSoundTemplate="PushbuttonDigi02">
+            <Event Name="ButtonSignal" Function="OnProgressItemClick"/>
+            <Event Name="MouseWheel" Function="OnProgressItemWheel"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="12" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="34" BAnchorPoint="1" BAnchorOffset="0" Name="ItemCheck" Font="CRB_InterfaceMedium_B" Text="•" TextColor="ff3be0ff" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="36" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-224" BAnchorPoint="1" BAnchorOffset="0" Name="ItemName" Font="CRB_InterfaceSmall_B" Text="" TextColor="ffeaf6ff" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-220" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-104" BAnchorPoint="1" BAnchorOffset="0" Name="ItemCoords" Font="CRB_InterfaceSmall" Text="" TextColor="ff8eb0c6" DT_RIGHT="1" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-100" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-12" BAnchorPoint="1" BAnchorOffset="0" Name="ItemStatus" Font="CRB_InterfaceSmall_B" Text="" TextColor="ff52ff9b" DT_RIGHT="1" DT_VCENTER="1" IgnoreMouse="1" NewWindowDepth="2"/>
+    </Form>
+
+    <!-- Reusable Prequest Section Header Row -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-16" BAnchorPoint="0" BAnchorOffset="34" Name="PrequestSectionRow" Sprite="BasicSprites:BlackFill" BGColor="dd081c2e" Picture="1">
+        <Event Name="MouseWheel" Function="OnPrequestsWheel"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="8" TAnchorPoint="0" TAnchorOffset="6" RAnchorPoint="0" RAnchorOffset="30" BAnchorPoint="0" BAnchorOffset="28" Name="SecIcon" Picture="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="38" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-260" BAnchorPoint="1" BAnchorOffset="0" Name="SecTitle" Font="CRB_InterfaceMedium_BB" Text="" TextColor="ffffe066" DT_VCENTER="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-252" TAnchorPoint="0" TAnchorOffset="12" RAnchorPoint="1" RAnchorOffset="-100" BAnchorPoint="0" BAnchorOffset="22" BGColor="ff0d2030" Picture="1" IgnoreMouse="1">
+            <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" Name="SecBarFill" BGColor="ff3be0ff" Picture="1" IgnoreMouse="1"/>
+        </Control>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-94" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-10" BAnchorPoint="1" BAnchorOffset="0" Name="SecCount" Font="CRB_InterfaceSmall_BB" Text="" TextColor="ff52ff9b" DT_RIGHT="1" DT_VCENTER="1" IgnoreMouse="1"/>
+    </Form>
+
+    <!-- Reusable Prequest Item Row (full-width inside PrequestsWindow Journal!) -->
+    <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-16" BAnchorPoint="0" BAnchorOffset="40" Name="PrequestRow" Sprite="BasicSprites:BlackFill" BGColor="ee091d2f" Picture="1">
+        <Event Name="MouseWheel" Function="OnPrequestsWheel"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="0" RAnchorOffset="4" BAnchorPoint="1" BAnchorOffset="-2" Name="PQStripe" BGColor="ffffd166" Picture="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="12" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="36" BAnchorPoint="1" BAnchorOffset="0" Name="PQCheck" Font="CRB_InterfaceMedium_B" Text="○" TextColor="ffffd166" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="40" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="1" RAnchorOffset="-460" BAnchorPoint="0" BAnchorOffset="22" Name="PQTitle" Font="CRB_InterfaceSmall_BB" Text="" TextColor="ffeaf6ff" DT_VCENTER="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="0" LAnchorOffset="40" TAnchorPoint="0" TAnchorOffset="20" RAnchorPoint="1" RAnchorOffset="-460" BAnchorPoint="1" BAnchorOffset="-2" Name="PQNote" Font="CRB_InterfaceSmall" Text="" TextColor="ff8eb0c6" DT_VCENTER="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-452" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-366" BAnchorPoint="1" BAnchorOffset="0" Name="PQLvl" Font="CRB_InterfaceSmall_B" Text="" TextColor="ff9ee4ff" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1"/>
+        <Control Class="Window" LAnchorPoint="1" LAnchorOffset="-360" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-216" BAnchorPoint="1" BAnchorOffset="0" Name="PQStatus" Font="CRB_InterfaceSmall_BB" Text="" TextColor="ffffd166" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1"/>
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-208" TAnchorPoint="0" TAnchorOffset="5" RAnchorPoint="1" RAnchorOffset="-110" BAnchorPoint="1" BAnchorOffset="-5" Name="PQBtnJournal" Font="CRB_InterfaceSmall_B" Text="Boss Loot" NormalTextColor="ffff98a6" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" Visible="0" WindowSoundTemplate="PushbuttonDigi02">
+            <Event Name="ButtonSignal" Function="OnPrequestsJournalClick"/>
+            <Event Name="MouseWheel" Function="OnPrequestsWheel"/>
+        </Control>
+        <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="1" LAnchorOffset="-104" TAnchorPoint="0" TAnchorOffset="5" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="1" BAnchorOffset="-5" Name="PQBtnLocate" Font="CRB_InterfaceSmall_B" Text="Locate" NormalTextColor="ff7ee7ff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" DT_CENTER="1" DT_VCENTER="1" WindowSoundTemplate="PushbuttonDigi02">
+            <Event Name="ButtonSignal" Function="OnPrequestsLocateClick"/>
+            <Event Name="MouseWheel" Function="OnPrequestsWheel"/>
+        </Control>
+    </Form>
+
+    <!-- Reusable Progress Category Bar Row (used by Prequests Drawer!) -->
     <Form Class="Window" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="36" Name="ProgressBarRow">
         <Event Name="MouseWheel" Function="OnProgressWheel"/>
         <Control Class="Button" Base="BK3:btnHolo_ListView_Simple" LAnchorPoint="0" LAnchorOffset="2" TAnchorPoint="0" TAnchorOffset="1" RAnchorPoint="1" RAnchorOffset="-2" BAnchorPoint="1" BAnchorOffset="-1" Name="CatBtn" Text="" WindowSoundTemplate="TogglePhys02">

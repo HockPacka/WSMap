@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Addon Name="WSMap" Version="1.3.0-beta" APIVersion="16" Author="AgeofHockA" Description="Seamless stitched Planet Nexus world map for WildStar (WSMap), inspired by OpenMap.">
+<Addon Name="WSMap" Version="1.3.1-beta" APIVersion="16" Author="AgeofHockA" Description="Seamless stitched Planet Nexus world map for WildStar (WSMap), inspired by OpenMap.">
     <Script Name="Core.lua"/>
     <Script Name="Data/Changelog.lua"/>
     <Script Name="Data/Zones.lua"/>
@@ -8,6 +8,7 @@
     <Script Name="Data/POIs.lua"/>
     <Script Name="Data/Taxis.lua"/>
     <Script Name="Data/Instances.lua"/>
+    <Script Name="Data/BossLoot.lua"/>
     <Script Name="Data/Transports.lua"/>
     <Script Name="Data/Nemesis.lua"/>
     <Script Name="Data/WorldMarkers.lua"/>
@@ -20,6 +21,8 @@
     <Script Name="Modules/QuestCatalog.lua"/>
     <Script Name="Modules/Caves.lua"/>
     <Script Name="Progress.lua"/>
+    <Script Name="Prequests.lua"/>
+    <Script Name="BossLoot.lua"/>
     <Script Name="Stitch.lua"/>
     <Script Name="RuntimeData.lua"/>
     <Script Name="Routes.lua"/>

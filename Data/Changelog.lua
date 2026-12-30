@@ -6,6 +6,23 @@ local OM = OpenMapNS
 
 OM.Changelog = {
     {
+        version = "1.3.1-beta",
+        date = "2026-12-30",
+        title = "Unified Journals, Normal/Veteran/Prime Loot, Quest Areas & All 4 Paths",
+        notes = {
+            "Raids & Dungeons Journal (1080x610): all 7 Dungeons, 4 Raids & 7 World Bosses with real artwork, 3D boss models (Target auto-fit), live item tooltips, search bar, and 1,827 verified drops.",
+            "Authentic difficulty & group size split: Dungeons (5-man) split into All / Normal / Veteran / Prime with separate kill tracking; Raids (20-man) adapt per instance (GA/DS Base vs High Tier; Y-83/RMT Normal vs Hardmode).",
+            "Expanded Normal-mode Dungeon pools (strict per-instance itemSourceId matching, raised pool cap to 350) and full Redmoon Terror i135/i140 class sets.",
+            "Zone Progress & Collectibles Journal (1080x610): stretched zone rows with 10 clickable feature icon columns (Quests, Datacubes, Journals, Tales, Challenges, Flight Masters, Path Missions, World Bosses, Events, Instances) + live search.",
+            "All 4 Player Paths added (925 PathMission entries: Soldier, Settler, Scientist, Explorer) with live completion sync.",
+            "Active waypoint stays highlighted in green inside Progress without closing the window on click.",
+            "Prequests & Attunements upgraded to the full 1080x610 tabbed Journal with Boss Loot jump links and Open Only filter.",
+            "Quest Objective area outlines (real reg.tRegions polygons + clustered circles/convex hulls) and fixed 12 Hz overlay flickering.",
+            "Topmost PlayerLayer strictly above markers: clearer white arrow (no static circle), thin compact Find Me radar ping, and offscreen YOU edge arrow.",
+            "Fixed Datacubes/Tales/Journals auto-hide across all DatacubeLib APIs, Comms blue exclamation marks, Prerequisite.csv locked chains, and ZoneTotals duplicate keys.",
+        },
+    },
+    {
         version = "1.2.0",
         date = "2026-12-27",
         title = "World Markers, Submodules, Fog of War & Custom Maps",

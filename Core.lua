@@ -57,6 +57,8 @@ OM.DefaultSettings = {
     showQuests         = true,
     hideCompletedQuests= true,        -- hide quests completed on this character
     hideHighLevelQuests= true,        -- hide quests above player level (auto-show when eligible)
+    showLockedQuests   = true,        -- show prequest-locked quests with lock icon & required quest title
+    showCommsQuests    = true,        -- show quests delivered via Communicator (Comms) with comm icon
     showVendors        = false,       -- cached/world general & repair vendors
     showVendorArmor    = true,        -- armor vendors
     showVendorWeapon   = true,        -- weapon vendors
@@ -134,11 +136,13 @@ OM.DefaultSettings = {
 
 -- Default per-character settings
 OM.DefaultCharSettings = {
-    learnedTaxis    = {},
-    visitedZones    = {},
-    flightTimes     = {},
-    completedQuests = {},
-    waypoint        = nil,
+    learnedTaxis     = {},
+    visitedZones     = {},
+    flightTimes      = {},
+    completedQuests  = {},
+    collectedDcSpots = {},
+    defeatedBosses   = {},
+    waypoint         = nil,
 }
 
 -- Lightweight internal event bus
@@ -291,6 +295,8 @@ local L_TABLE = {
         OPT_TAXIS = "Flight Masters (Taxis)",
         OPT_TAXI_ROUTES = "Taxi Route Lines",
         OPT_QUESTS = "Active Quests & Missions",
+        OPT_COMMS_QUESTS = "Comms Quests (Via Communicator)",
+        OPT_LOCKED_QUESTS = "Locked Quests (Requires Prequest)",
         OPT_PINS = "Map Pins (Ctrl-Click)",
         OPT_GROUP = "Party & Raid Members",
         OPT_SKETCH = "Quill Drawings",
@@ -414,6 +420,8 @@ local L_TABLE = {
         OPT_TAXIS = "Flugmeister (Taxis)",
         OPT_TAXI_ROUTES = "Taxirouten-Linien",
         OPT_QUESTS = "Aktive Quests & Missionen",
+        OPT_COMMS_QUESTS = "Comms-Quests (Kommunikator)",
+        OPT_LOCKED_QUESTS = "Gesperrte Quests (Vorquest)",
         OPT_PINS = "Karten-Pins (Strg+Klick)",
         OPT_GROUP = "Gruppen- & Raidmitglieder",
         OPT_SKETCH = "Zeichnungen (Stift)",
@@ -536,18 +544,66 @@ function OM.LevelColor(minL, maxL)
     return "ff94a8b8"                             -- gray
 end
 
--- Shared live ID-based sync cache (Datacubes, Challenges, Quests) — zero redundant API polling!
+-- Shared live ID-based sync cache (Datacubes, Tales, Journals/Books, Challenges, Quests) — zero redundant polling!
 OM.Sync = {
     _dcIds = nil,
     _dcTitles = nil,
+    _dcProg = nil,
     _dcTs = -999,
     _clgIds = nil,
     _clgTs = -999,
 }
 
+local function NormLoreTitle(s)
+    if not s or s == "" then return nil end
+    local t = string.lower(tostring(s))
+    t = string.gsub(t, "^tales:%s*", "")
+    t = string.gsub(t, "^datacube entry:%s*", "")
+    t = string.gsub(t, "^journal:%s*", "")
+    t = string.gsub(t, "^geschichten:%s*", "")
+    t = string.gsub(t, "^geschichte:%s*", "")
+    t = string.gsub(t, "^datenw..rfel%-eintrag:%s*", "")
+    t = string.gsub(t, "^%s+", "")
+    t = string.gsub(t, "%s+$", "")
+    if t == "" then return nil end
+    return t
+end
+OM.Sync.NormLoreTitle = NormLoreTitle
+
+function OM.Sync.DcSpotKey(cont, x, z)
+    return string.format("%d|%d|%d", cont or 0, math.floor((x or 0) + 0.5), math.floor((z or 0) + 0.5))
+end
+
+function OM.Sync.RecordNearbyDatacubeSpot()
+    if not OM.CharDB or not OM.Data or not OM.Data.WorldMarkers then return end
+    local pl = OM.Nav and OM.Nav.lastPlayerLoc
+    if not pl and OM.Nav and OM.Nav.UpdatePlayer then
+        pcall(function() pl = OM.Nav.UpdatePlayer() end)
+    end
+    if not pl or not pl.cont or not pl.x or not pl.y then return end
+    local pCont, px, pz = pl.cont.id, pl.x, pl.y
+    local bestDist, bestM = 35 * 35, nil
+    for i = 1, #OM.Data.WorldMarkers do
+        local m = OM.Data.WorldMarkers[i]
+        if m[1] == "datacube" and m[2] == pCont then
+            local dx, dz = m[3] - px, m[4] - pz
+            local d2 = dx * dx + dz * dz
+            if d2 < bestDist then
+                bestDist = d2
+                bestM = m
+            end
+        end
+    end
+    if bestM then
+        OM.CharDB.collectedDcSpots = OM.CharDB.collectedDcSpots or {}
+        OM.CharDB.collectedDcSpots[OM.Sync.DcSpotKey(bestM[2], bestM[3], bestM[4])] = true
+    end
+end
+
 function OM.Sync.Invalidate()
     OM.Sync._dcTs = -999
     OM.Sync._clgTs = -999
+    OM.Sync._pmTs = -999
     if OM.QuestCatalog and OM.QuestCatalog.Invalidate then
         OM.QuestCatalog.Invalidate()
     end
@@ -556,37 +612,87 @@ end
 function OM.Sync.GetDatacubes()
     local now = os.clock() or 0
     if OM.Sync._dcIds and (now - OM.Sync._dcTs) < 12.0 then
-        return OM.Sync._dcIds, OM.Sync._dcTitles
+        return OM.Sync._dcIds, OM.Sync._dcTitles, OM.Sync._dcProg
     end
     OM.Sync._dcTs = now
-    local byId, byTitle = {}, {}
+    local byId, byTitle, prog = {}, {}, {}
+
+    local function RecordDone(dc)
+        if not dc then return end
+        local id = dc.nDatacubeId or dc.id
+        local done = (dc.bIsComplete == true)
+        if id and id > 0 and dc.nNumTotal and dc.nNumTotal > 1 then
+            prog[id] = { done = dc.nNumCompleted or 0, total = dc.nNumTotal }
+            if (dc.nNumCompleted or 0) >= dc.nNumTotal then
+                done = true
+            end
+        end
+        if done then
+            if dc.nDatacubeId and dc.nDatacubeId > 0 then byId[dc.nDatacubeId] = true end
+            if dc.id and dc.id > 0 then byId[dc.id] = true end
+            local nt = NormLoreTitle(dc.strTitle)
+            if nt then byTitle[nt] = true end
+        end
+    end
+
     pcall(function()
-        if not DatacubeLib or not DatacubeLib.GetZonesWithDatacubes or not DatacubeLib.GetDatacubesForZone then return end
-        for _, zi in pairs(DatacubeLib.GetZonesWithDatacubes() or {}) do
-            local zid = zi.nZoneId or zi.id
-            if zid then
-                for _, dc in pairs(DatacubeLib.GetDatacubesForZone(zid) or {}) do
-                    if dc and dc.bIsComplete then
-                        if dc.nDatacubeId and dc.nDatacubeId > 0 then byId[dc.nDatacubeId] = true end
-                        if dc.id and dc.id > 0 then byId[dc.id] = true end
-                        if dc.strTitle and dc.strTitle ~= "" then byTitle[string.lower(dc.strTitle)] = true end
+        if not DatacubeLib then return end
+        -- 1. Standalone Datacubes
+        if DatacubeLib.GetZonesWithDatacubes and DatacubeLib.GetDatacubesForZone then
+            for _, zi in pairs(DatacubeLib.GetZonesWithDatacubes() or {}) do
+                local zid = zi and (zi.nZoneId or zi.id)
+                if zid then
+                    for _, dc in pairs(DatacubeLib.GetDatacubesForZone(zid) or {}) do
+                        RecordDone(dc)
+                    end
+                end
+            end
+        end
+        -- 2. Tales / Chronicles (multi-part collections like "TALES: Rise of the Vigilant Star")
+        if DatacubeLib.GetZonesWithTales and DatacubeLib.GetTalesForZone then
+            for _, zi in pairs(DatacubeLib.GetZonesWithTales() or {}) do
+                local zid = zi and (zi.nZoneId or zi.id)
+                if zid then
+                    for _, dc in pairs(DatacubeLib.GetTalesForZone(zid) or {}) do
+                        RecordDone(dc)
+                    end
+                end
+            end
+        end
+        -- 3. Journals / Books + individual pages inside each volume
+        if DatacubeLib.GetZonesWithJournals and DatacubeLib.GetJournalsForZone then
+            for _, zi in pairs(DatacubeLib.GetZonesWithJournals() or {}) do
+                local zid = zi and (zi.nZoneId or zi.id)
+                if zid then
+                    for _, vol in pairs(DatacubeLib.GetJournalsForZone(zid) or {}) do
+                        RecordDone(vol)
+                        local vid = vol and (vol.nDatacubeId or vol.id)
+                        if vid and vid > 0 and DatacubeLib.GetDatacubesForVolume then
+                            for _, page in pairs(DatacubeLib.GetDatacubesForVolume(vid) or {}) do
+                                RecordDone(page)
+                            end
+                        end
                     end
                 end
             end
         end
     end)
+
     OM.Sync._dcIds = byId
     OM.Sync._dcTitles = byTitle
-    return byId, byTitle
+    OM.Sync._dcProg = prog
+    return byId, byTitle, prog
 end
 
 function OM.Sync.IsDatacubeDone(refId, titleEn, titleDe)
     local byId, byTitle = OM.Sync.GetDatacubes()
-    if refId and refId > 0 then
-        return byId[refId] == true
+    if refId and refId > 0 and byId[refId] then
+        return true
     end
-    if titleEn and titleEn ~= "" and byTitle[string.lower(titleEn)] then return true end
-    if titleDe and titleDe ~= "" and byTitle[string.lower(titleDe)] then return true end
+    local ne = NormLoreTitle(titleEn)
+    if ne and byTitle[ne] then return true end
+    local nd = NormLoreTitle(titleDe)
+    if nd and byTitle[nd] then return true end
     return false
 end
 
@@ -618,21 +724,79 @@ function OM.Sync.IsChallengeDone(refId)
     return done[refId] ~= nil
 end
 
+function OM.Sync.GetPathMissions()
+    local now = os.clock() or 0
+    if OM.Sync._pmIds and (now - (OM.Sync._pmTs or -999)) < 10.0 then
+        return OM.Sync._pmIds
+    end
+    OM.Sync._pmTs = now
+    local done = {}
+    local stDone = PathMission and PathMission.PathMissionState_Complete
+    pcall(function()
+        if not PlayerPathLib then return end
+        local eps = {}
+        if PlayerPathLib.GetEpisodes then
+            for _, ep in pairs(PlayerPathLib.GetEpisodes() or {}) do
+                eps[#eps + 1] = ep
+            end
+        end
+        if PlayerPathLib.GetCurrentEpisode then
+            local cur = PlayerPathLib.GetCurrentEpisode()
+            if cur then eps[#eps + 1] = cur end
+        end
+        for _, ep in ipairs(eps) do
+            if ep and ep.GetMissions then
+                for _, pm in pairs(ep:GetMissions() or {}) do
+                    local mid = pm and pm.GetId and pm:GetId()
+                    local st = pm and pm.GetMissionState and pm:GetMissionState()
+                    local isDone = (stDone ~= nil and st == stDone)
+                    if not isDone and pm and pm.IsComplete then
+                        isDone = (pm:IsComplete() == true)
+                    end
+                    if mid and mid > 0 and isDone then
+                        done[mid] = true
+                    end
+                end
+            end
+        end
+    end)
+    OM.Sync._pmIds = done
+    return done
+end
+
+function OM.Sync.IsPathMissionDone(refId)
+    if not refId or refId <= 0 then return false end
+    local done = OM.Sync.GetPathMissions()
+    return done[refId] == true
+end
+
 -- Live Journals & Tales (Chronicles) counts & ID-synced completion via DatacubeLib
-function OM.Sync.GetLoreForZone(zoneId)
+-- Matches zones by nZoneId OR normalized strName (handles MapZone.id vs WorldZone.id!)
+function OM.Sync.GetLoreForZone(zoneId, zoneName)
     local jDone, jTotal, jList = 0, 0, {}
     local tDone, tTotal, tList = 0, 0, {}
+    local normTarget = (zoneName and zoneName ~= "") and string.lower(zoneName) or nil
     pcall(function()
         if not DatacubeLib then return end
         local function Collect(fnZones, fnForZone, outList)
             local done, total = 0, 0
             local zids = {}
+            local seenZ = {}
             if zoneId and zoneId > 0 then
                 zids[#zids + 1] = zoneId
-            elseif fnZones then
+                seenZ[zoneId] = true
+            end
+            if fnZones then
                 for _, zi in pairs(fnZones() or {}) do
                     local z = zi and (zi.nZoneId or zi.id)
-                    if z and z > 0 then zids[#zids + 1] = z end
+                    local zn = zi and zi.strName and string.lower(zi.strName)
+                    local want = (not zoneId or zoneId <= 0)
+                        or (z and z == zoneId)
+                        or (normTarget and zn and zn == normTarget)
+                    if want and z and z > 0 and not seenZ[z] then
+                        zids[#zids + 1] = z
+                        seenZ[z] = true
+                    end
                 end
             end
             if fnForZone then
@@ -642,11 +806,15 @@ function OM.Sync.GetLoreForZone(zoneId)
                         local ok = (e and e.bIsComplete == true)
                         if ok then done = done + 1 end
                         if #outList < 60 then
+                            local nc = (e and tonumber(e.nNumCompleted)) or 0
+                            local nt = (e and tonumber(e.nNumTotal)) or 0
                             outList[#outList + 1] = {
                                 id = e and (e.nDatacubeId or e.id) or 0,
                                 title = (e and e.strTitle) or "Lore Entry",
                                 done = ok,
                                 zoneId = zid,
+                                numDone = nc,
+                                numTotal = nt,
                             }
                         end
                     end

@@ -908,12 +908,89 @@ Stitch._countingOverlay = false
     Stitch.lastRenderMs = ((os.clock() or t0) - t0) * 1000.0
 end
 
--- Fast dynamic overlay pass (runs cheaply whenever cursor/player/animation ticks!)
-function Stitch.RenderOverlay(wndOverlay, view)
+-- Draw a static, crisp Quest Objective area outline + subtle translucent fill (ZERO flickering!)
+local function DrawObjectiveRegion(wnd, reg, view, vw, vh)
+    local sx, sy = Stitch.CanvasToScreen(reg.cx, reg.cy, view)
+    local c = reg.cont and Stitch.contById and Stitch.contById[reg.cont]
+    local ppm = ((c and c.scale) or 0.1) * view.zoom
+    local isAct = (reg.isActive == true)
+    local isAch = (reg.isAchieved == true)
+    local baseRgb = isAch and "52ff9b" or (isAct and "3be0ff" or "ffd166")
+    local lineCol = OM.HexAlpha(baseRgb, isAct and 0.90 or 0.72)
+    local shadowCol = "88000810"
+    local fillCol = OM.HexAlpha(baseRgb, isAct and 0.13 or 0.09)
+    local glowCol = OM.HexAlpha(baseRgb, isAct and 0.22 or 0.15)
+    local lineW = isAct and 2.6 or 2.0
+
+    if reg.kind == "poly" and reg.pts and #reg.pts >= 3 then
+        local rPx = (reg.radiusCanvas or 12) * view.zoom
+        if sx + rPx < -40 or sx - rPx > vw + 40 or sy + rPx < -40 or sy - rPx > vh + 40 then return end
+        local clampedR = OM.Clamp(rPx, 20, 340)
+        -- Subtle area tint glow inside the polygon
+        AddSpritePixie(wnd, "OM_Glow", sx - clampedR * 1.15, sy - clampedR * 1.15, sx + clampedR * 1.15, sy + clampedR * 1.15, glowCol)
+        -- Dual-stroke perimeter outline so borders pop cleanly over any terrain color
+        local pts = reg.pts
+        local n = #pts
+        for i = 1, n do
+            local a = pts[i]
+            local b = pts[(i < n) and (i + 1) or 1]
+            local x0, y0 = Stitch.CanvasToScreen(a[1], a[2], view)
+            local x1, y1 = Stitch.CanvasToScreen(b[1], b[2], view)
+            AddLinePixie(wnd, x0, y0, x1, y1, shadowCol, lineW + 2.4)
+        end
+        for i = 1, n do
+            local a = pts[i]
+            local b = pts[(i < n) and (i + 1) or 1]
+            local x0, y0 = Stitch.CanvasToScreen(a[1], a[2], view)
+            local x1, y1 = Stitch.CanvasToScreen(b[1], b[2], view)
+            AddLinePixie(wnd, x0, y0, x1, y1, lineCol, lineW)
+        end
+    else
+        local rPx = OM.Clamp((reg.worldRadius or 55.0) * ppm, isAch and 16 or 20, isAch and 46 or 280)
+        if sx + rPx < -30 or sx - rPx > vw + 30 or sy + rPx < -30 or sy - rPx > vh + 30 then return end
+        -- Translucent zone tint fill + soft glow
+        AddSpritePixie(wnd, "OM_Dot", sx - rPx, sy - rPx, sx + rPx, sy + rPx, fillCol)
+        AddSpritePixie(wnd, "OM_Glow", sx - rPx * 1.08, sy - rPx * 1.08, sx + rPx * 1.08, sy + rPx * 1.08, glowCol)
+        -- Dark outer halo ring + razor-sharp colored border ring (zero animation flicker!)
+        if rPx <= 48 then
+            AddSpritePixie(wnd, "OM_Ring", sx - rPx - 1.5, sy - rPx - 1.5, sx + rPx + 1.5, sy + rPx + 1.5, shadowCol)
+            AddSpritePixie(wnd, "OM_Ring", sx - rPx, sy - rPx, sx + rPx, sy + rPx, lineCol)
+        else
+            -- Razor-sharp thin circular outline at large zoom levels (avoids scaled-up blurry ring texture!)
+            local segs = 28
+            local step = (math.pi * 2) / segs
+            local px0, py0 = sx + rPx, sy
+            for i = 1, segs do
+                local a = i * step
+                local px1 = sx + math.cos(a) * rPx
+                local py1 = sy + math.sin(a) * rPx
+                AddLinePixie(wnd, px0, py0, px1, py1, shadowCol, lineW + 2.2)
+                px0, py0 = px1, py1
+            end
+            px0, py0 = sx + rPx, sy
+            for i = 1, segs do
+                local a = i * step
+                local px1 = sx + math.cos(a) * rPx
+                local py1 = sy + math.sin(a) * rPx
+                AddLinePixie(wnd, px0, py0, px1, py1, lineCol, lineW)
+                px0, py0 = px1, py1
+            end
+        end
+    end
+end
+
+-- Fast dynamic overlay pass (runs cleanly without rebuilding the heavy map canvas!)
+--   wndOverlay: sits BELOW MarkerLayer (hover box, routes, taxi lines, quest objective areas, waypoint line)
+--   wndPlayer : sits STRICTLY ABOVE MarkerLayer (quest numbers, group/friends, bold player arrow, Find Me ping, edge arrows)
+function Stitch.RenderOverlay(wndOverlay, view, wndPlayer)
     if not wndOverlay or not view then return end
     local t0 = os.clock() or 0
     local db = OM.DB or OM.DefaultSettings
+    local topWnd = wndPlayer or wndOverlay
     wndOverlay:DestroyAllPixies()
+    if wndPlayer and wndPlayer ~= wndOverlay then
+        wndPlayer:DestroyAllPixies()
+    end
     Stitch.overlayPixieCount = 0
     Stitch._countingOverlay = true
 
@@ -935,7 +1012,22 @@ function Stitch.RenderOverlay(wndOverlay, view)
         end
     end
 
-    -- 2. Animated intercontinental shuttle & portal routes (Routes.lua)
+    -- 2. Quest Objective Area Outlines & Shaded Zones (UNDER MarkerLayer so icons stay crisp & clickable!)
+    if db.showQuests and OM.Quests and OM.Quests.regions then
+        local regs = OM.Quests.regions
+        -- Draw inactive/tracked regions first, then active cyan region on top
+        for pass = 1, 2 do
+            local wantActive = (pass == 2)
+            for i = 1, #regs do
+                local reg = regs[i]
+                if ((reg.isActive == true) == wantActive) and reg.cx and reg.cy then
+                    DrawObjectiveRegion(wndOverlay, reg, view, vw, vh)
+                end
+            end
+        end
+    end
+
+    -- 3. Animated intercontinental shuttle & portal routes (Routes.lua)
     if db.showTransports and OM.Routes and view.zoom <= 1.25 then
         local ra = (1.0 - OM.Smoothstep(0.85, 1.25, view.zoom)) * 0.72
         if ra > 0.04 then
@@ -954,7 +1046,7 @@ function Stitch.RenderOverlay(wndOverlay, view)
         end
     end
 
-    -- 3. Animated dotted taxi route line (Flights.lua)
+    -- 4. Animated dotted taxi route line (Flights.lua)
     if db.showTaxiRoutes and OM.Flights and OM.Flights.activeRoute then
         local route = OM.Flights.activeRoute
         for i = 1, #route - 1 do
@@ -974,7 +1066,7 @@ function Stitch.RenderOverlay(wndOverlay, view)
         end
     end
 
-    -- 4. Waypoint pulsing ring + connector + offscreen Edge Arrow!
+    -- 5. Waypoint pulsing ring + connector + offscreen Edge Arrow!
     local wp = OM.CharDB and OM.CharDB.waypoint
     if wp and wp.cx and wp.cy then
         local wx, wy = Stitch.CanvasToScreen(wp.cx, wp.cy, view)
@@ -986,75 +1078,115 @@ function Stitch.RenderOverlay(wndOverlay, view)
         if wx >= 0 and wx <= vw and wy >= 0 and wy <= vh then
             local pulse = 18 + math.sin((os.clock() or 0) * 4.5) * 4
             AddSpritePixie(wndOverlay, "CRB_MegamapSprites:sprMap_PlayerPulseFast", wx - pulse * 1.4, wy - pulse * 1.4, wx + pulse * 1.4, wy + pulse * 1.4, "bbffd166")
-            AddSpritePixie(wndOverlay, "IconSprites:Icon_MapNode_Map_NavPoint", wx - 14, wy - 20, wx + 14, wy + 8, "ffffd166")
+            AddSpritePixie(topWnd, "IconSprites:Icon_MapNode_Map_NavPoint", wx - 14, wy - 20, wx + 14, wy + 8, "ffffd166")
         else
             -- Offscreen edge arrow clamped inside viewport margin
-            local m = 24
+            local m = 26
             local ex = OM.Clamp(wx, m, vw - m)
             local ey = OM.Clamp(wy, m, vh - m)
             local ang = math.atan2(wx - ex, -(wy - ey))
-            AddSpritePixie(wndOverlay, "CRB_MinimapSprites:sprMM_NavPointArrow", ex - 12, ey - 12, ex + 12, ey + 12, "ffffd166", ang)
+            AddSpritePixie(topWnd, "OM_Dot", ex - 15, ey - 15, ex + 15, ey + 15, "cc040c16")
+            AddSpritePixie(topWnd, "CRB_MinimapSprites:sprMM_NavPointArrow", ex - 12, ey - 12, ex + 12, ey + 12, "ffffd166", ang)
         end
     end
 
-    -- 5. Live party / raid members
-    if db.showGroup and OM.Nav then
-        local members = OM.Nav.GetGroupPositions()
-        for _, m in ipairs(members) do
-            local sx, sy = Stitch.CanvasToScreen(m.cx, m.cy, view)
-            if sx >= -20 and sx <= vw + 20 and sy >= -20 and sy <= vh + 20 then
-                AddSpritePixie(wndOverlay, "IconSprites:Icon_MapNode_Map_GroupMember", sx - 10, sy - 10, sx + 10, sy + 10, m.color or "ffffffff")
-                AddTextPixie(wndOverlay, m.name, sx - 60 + 1, sy + 9 + 1, sx + 60 + 1, sy + 23 + 1, "CRB_InterfaceSmall_B", "cc000000")
-                AddTextPixie(wndOverlay, m.name, sx - 60, sy + 9, sx + 60, sy + 23, "CRB_InterfaceSmall_B", "ffe0ffe8")
-            end
-        end
-    end
-
-    -- 6. Live friends & guild members (with class colors!)
-    if db.showFriends and OM.Friends and OM.Friends.locs then
-        local now = os.clock() or 0
-        for name, fl in pairs(OM.Friends.locs) do
-            if fl.cx and fl.cy and (now - (fl.ts or 0)) < 60 then
-                local sx, sy = Stitch.CanvasToScreen(fl.cx, fl.cy, view)
-                AddSpritePixie(wndOverlay, "IconSprites:Icon_Windows_UI_CRB_Friend", sx - 9, sy - 9, sx + 9, sy + 9, fl.color or "ffffffff")
-                AddTextPixie(wndOverlay, name, sx - 60, sy + 8, sx + 60, sy + 22, "CRB_InterfaceSmall_B", fl.color or "ff9ee4ff")
-            end
-        end
-    end
-
-    -- 6b. Pulsing Quest Objective halos + numbered badges (matches WildStar MiniMap/ZoneMap!)
+    -- 6. Static crisp Quest Objective numbers strictly ABOVE MarkerLayer (never occluded or flickering!)
     if db.showQuests and OM.Quests and OM.Quests.markers then
         local markers = OM.Quests.markers
-        local pulseBase = 28 + math.sin((os.clock() or 0) * 3.8) * 6
         for i = 1, #markers do
             local qm = markers[i]
-            if qm.kind == "Quest" and qm.cx and qm.cy then
+            if qm.kind == "Quest" and not qm.isAchieved and qm.qNum and qm.cx and qm.cy then
                 local qx, qy = Stitch.CanvasToScreen(qm.cx, qm.cy, view)
-                if qx >= -60 and qx <= vw + 60 and qy >= -60 and qy <= vh + 60 then
-                    local pCol = qm.isAchieved and "9952ff9b" or (qm.isActive and "cc3be0ff" or "88ffd166")
-                    local pr = qm.isActive and (pulseBase * 1.48) or (pulseBase * 1.18)
-                    AddSpritePixie(wndOverlay, "CRB_MinimapSprites:sprMM_QuestZonePulse", qx - pr, qy - pr, qx + pr, qy + pr, pCol)
-                    if not qm.isAchieved and qm.qNum then
-                        local ns = tostring(qm.qNum)
-                        AddTextPixie(wndOverlay, ns, qx - 16 + 1, qy - 12 + 1, qx + 16 + 1, qy + 12 + 1, "CRB_InterfaceMedium_BB", "ff000000")
-                        AddTextPixie(wndOverlay, ns, qx - 16, qy - 12, qx + 16, qy + 12, "CRB_InterfaceMedium_BB", "ffffffff")
-                    end
+                if qx >= -30 and qx <= vw + 30 and qy >= -30 and qy <= vh + 30 then
+                    local ns = tostring(qm.qNum)
+                    AddTextPixie(topWnd, ns, qx - 16 + 1, qy - 12 + 1, qx + 16 + 1, qy + 12 + 1, "CRB_InterfaceMedium_BB", "ff000000")
+                    AddTextPixie(topWnd, ns, qx - 16, qy - 12, qx + 16, qy + 12, "CRB_InterfaceMedium_BB", "ffffffff")
                 end
             end
         end
     end
 
-    -- 7. Native WildStar Player heading arrow (always crisp on top; radians verified!)
+    -- 7. Live party / raid members (above markers)
+    if db.showGroup and OM.Nav then
+        local members = OM.Nav.GetGroupPositions()
+        for _, m in ipairs(members) do
+            local sx, sy = Stitch.CanvasToScreen(m.cx, m.cy, view)
+            if sx >= -20 and sx <= vw + 20 and sy >= -20 and sy <= vh + 20 then
+                AddSpritePixie(topWnd, "IconSprites:Icon_MapNode_Map_GroupMember", sx - 10, sy - 10, sx + 10, sy + 10, m.color or "ffffffff")
+                AddTextPixie(topWnd, m.name, sx - 60 + 1, sy + 9 + 1, sx + 60 + 1, sy + 23 + 1, "CRB_InterfaceSmall_B", "cc000000")
+                AddTextPixie(topWnd, m.name, sx - 60, sy + 9, sx + 60, sy + 23, "CRB_InterfaceSmall_B", "ffe0ffe8")
+            end
+        end
+    end
+
+    -- 8. Live friends & guild members (with class colors, above markers)
+    if db.showFriends and OM.Friends and OM.Friends.locs then
+        local now = os.clock() or 0
+        for name, fl in pairs(OM.Friends.locs) do
+            if fl.cx and fl.cy and (now - (fl.ts or 0)) < 60 then
+                local sx, sy = Stitch.CanvasToScreen(fl.cx, fl.cy, view)
+                AddSpritePixie(topWnd, "IconSprites:Icon_Windows_UI_CRB_Friend", sx - 9, sy - 9, sx + 9, sy + 9, fl.color or "ffffffff")
+                AddTextPixie(topWnd, name, sx - 60, sy + 8, sx + 60, sy + 22, "CRB_InterfaceSmall_B", fl.color or "ff9ee4ff")
+            end
+        end
+    end
+
+    -- 9. High-contrast Player Arrow + Find Me radar-ping burst + Offscreen Edge Arrow (strictly on top!)
     if db.showPlayerArrow then
         local pl = OM.Nav and OM.Nav.lastPlayerLoc
         if pl and pl.cx and pl.cy then
             local sx, sy = Stitch.CanvasToScreen(pl.cx, pl.cy, view)
             Stitch.lastPlayerScreen = { x = sx, y = sy, cx = pl.cx, cy = pl.cy }
+            local now = os.clock() or 0
+            local pingElapsed = now - (OM.Nav.pingStartTs or -999)
+            local pingDur = OM.Nav.pingDuration or 2.4
+            local pingActive = (pingElapsed >= 0 and pingElapsed < pingDur)
+
             if sx >= -30 and sx <= vw + 30 and sy >= -30 and sy <= vh + 30 then
-                local aScale = OM.Clamp(db.playerArrowScale or 1.0, 0.5, 2.8)
-                local sz = 20 * aScale
-                AddSpritePixie(wndOverlay, "CRB_MegamapSprites:sprMap_PlayerPulse", sx - sz * 1.35, sy - sz * 1.35, sx + sz * 1.35, sy + sz * 1.35, "993be0ff")
-                AddSpritePixie(wndOverlay, "CRB_MinimapSprites:sprMM_PlayerMarker", sx - sz, sy - sz, sx + sz, sy + sz, "ffffffff", pl.heading or 0)
+                local aScale = OM.Clamp(db.playerArrowScale or 1.0, 0.6, 2.8)
+                local sz = math.max(24, 26 * aScale)
+
+                -- Expanding dual-wave thin radar ping burst on Find Me / Map Open (compact & razor-sharp!)
+                if pingActive then
+                    local segs = 24
+                    local step = (math.pi * 2) / segs
+                    for wave = 0, 1 do
+                        local u = (pingElapsed - wave * 0.30) / (pingDur * 0.72)
+                        if u > 0 and u < 1 then
+                            local ease = 1 - (1 - u) * (1 - u)
+                            local pr = sz * (0.70 + ease * 1.45)
+                            local pa = (1 - u) * 0.85
+                            local pCol = (wave == 0) and OM.HexAlpha("3be0ff", pa) or OM.HexAlpha("ffe066", pa * 0.85)
+                            local px0, py0 = sx + pr, sy
+                            for si = 1, segs do
+                                local a = si * step
+                                local px1 = sx + math.cos(a) * pr
+                                local py1 = sy + math.sin(a) * pr
+                                AddLinePixie(topWnd, px0, py0, px1, py1, pCol, 1.5)
+                                px0, py0 = px1, py1
+                            end
+                        end
+                    end
+                end
+
+                -- Subtle outer beacon glow so the eye snaps straight to the player (no static ring/circle)
+                local gSz = sz * 1.38
+                AddSpritePixie(topWnd, "OM_Glow", sx - gSz, sy - gSz, sx + gSz, sy + gSz, pingActive and "883be0ff" or "443be0ff")
+                -- Crisp white player heading arrow strictly on top
+                AddSpritePixie(topWnd, "CRB_MinimapSprites:sprMM_PlayerMarker", sx - sz, sy - sz, sx + sz, sy + sz, "ffffffff", pl.heading or 0)
+            else
+                -- Offscreen Player Edge Arrow pointing straight back to YOU!
+                local m = 32
+                local ex = OM.Clamp(sx, m, vw - m)
+                local ey = OM.Clamp(sy, m, vh - m)
+                local ang = math.atan2(sx - ex, -(sy - ey))
+                AddSpritePixie(topWnd, "OM_Glow", ex - 26, ey - 26, ex + 26, ey + 26, "773be0ff")
+                AddSpritePixie(topWnd, "OM_Dot", ex - 18, ey - 18, ex + 18, ey + 18, "e6040c16")
+                AddSpritePixie(topWnd, "OM_Ring", ex - 19, ey - 19, ex + 19, ey + 19, "ffffe066")
+                AddSpritePixie(topWnd, "CRB_MinimapSprites:sprMM_NavPointArrow", ex - 13, ey - 13, ex + 13, ey + 13, "ff3be0ff", ang)
+                local ly = (ey < vh * 0.5) and (ey + 19) or (ey - 33)
+                AddTextPixie(topWnd, "YOU", ex - 24 + 1, ly + 1, ex + 24 + 1, ly + 14 + 1, "CRB_InterfaceSmall_BB", "ff000000")
+                AddTextPixie(topWnd, "YOU", ex - 24, ly, ex + 24, ly + 14, "CRB_InterfaceSmall_BB", "ffffe066")
             end
         end
     end

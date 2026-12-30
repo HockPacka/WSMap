@@ -422,13 +422,22 @@ function WM.UpdateMarkers()
             end
         end
     elseif WM._wmBuckets then
-        local dcById, dcByTitle = nil, nil
+        local dcById, dcByTitle, dcProg = nil, nil, nil
         local clgDone = nil
+        local dcSpots = OM.CharDB and OM.CharDB.collectedDcSpots
         if OM.Sync then
-            dcById, dcByTitle = OM.Sync.GetDatacubes()
+            dcById, dcByTitle, dcProg = OM.Sync.GetDatacubes()
             clgDone = OM.Sync.GetChallenges()
         end
         local playerFacCode = (playerFac == 167 and "E") or (playerFac == 166 and "D") or nil
+        local playerPathType = nil
+        if db.showPathNodes then
+            pcall(function()
+                if PlayerPathLib and PlayerPathLib.GetPlayerPathType then
+                    playerPathType = PlayerPathLib.GetPlayerPathType()
+                end
+            end)
+        end
         local fogOn = (db.fogOfWar == true)
         local wmCount = 0
         local bx0 = math.floor(minCx / 256)
@@ -458,12 +467,33 @@ function WM.UpdateMarkers()
                                         local col = meta.col
                                         local catLbl = meta.en
                                         local skipMarker = false
-                                        if m[1] == "datacube" and dcById then
+                                        if m[1] == "path" and playerPathType ~= nil and nm then
+                                            local nl = string.lower(nm)
+                                            if string.find(nl, "explorer", 1, true) and playerPathType ~= 3 then
+                                                skipMarker = true
+                                            elseif string.find(nl, "settler", 1, true) and playerPathType ~= 1 then
+                                                skipMarker = true
+                                            elseif string.find(nl, "scientist", 1, true) and playerPathType ~= 2 then
+                                                skipMarker = true
+                                            elseif string.find(nl, "soldier", 1, true) and playerPathType ~= 0 then
+                                                skipMarker = true
+                                            end
+                                        elseif m[1] == "datacube" and dcById then
                                             local rid = m[8]
-                                            if rid and rid > 0 then
-                                                skipMarker = (dcById[rid] == true)
-                                            elseif dcByTitle and nm and nm ~= "" then
-                                                skipMarker = (dcByTitle[string.lower(nm)] == true)
+                                            if dcSpots and OM.Sync and dcSpots[OM.Sync.DcSpotKey(m[2], m[3], m[4])] then
+                                                skipMarker = true
+                                            elseif rid and rid > 0 and dcById[rid] then
+                                                skipMarker = true
+                                            elseif dcByTitle and OM.Sync then
+                                                local ne = OM.Sync.NormLoreTitle(m[6])
+                                                local nd = OM.Sync.NormLoreTitle(m[7])
+                                                if (ne and dcByTitle[ne]) or (nd and dcByTitle[nd]) then
+                                                    skipMarker = true
+                                                end
+                                            end
+                                            if not skipMarker and rid and rid > 0 and dcProg and dcProg[rid] then
+                                                local p = dcProg[rid]
+                                                catLbl = string.format("%s (%d/%d collected)", catLbl, p.done or 0, p.total or 0)
                                             end
                                         elseif m[1] == "challenge" and clgDone and m[8] and clgDone[m[8]] then
                                             col = "8852ff9b"
@@ -471,10 +501,11 @@ function WM.UpdateMarkers()
                                         end
                                         if not skipMarker then
                                             -- Cache tooltip & data table directly on pre-indexed entry (0 GC churn!)
-                                            if entry._tipKey ~= col then
+                                            local tipKey = col .. "|" .. catLbl
+                                            if entry._tipKey ~= tipKey then
                                                 entry._tip = string.format("<P Font=\"CRB_InterfaceMedium_B\" TextColor=\"%s\">%s</P><P Font=\"CRB_InterfaceSmall\" TextColor=\"ff8eb0c6\">%s</P>",
                                                     col, nm, catLbl)
-                                                entry._tipKey = col
+                                                entry._tipKey = tipKey
                                             end
                                             if not entry._data then
                                                 entry._data = { kind = "worldmarker", item = m, name = nm }
@@ -599,13 +630,16 @@ function WM.Tick(dt)
         end
     end
 
-    -- Throttle overlay animations to ~12 FPS (~40% less idle CPU while staying smooth!)
+    -- Only animate overlay when a real dynamic animation is active!
+    -- (Quest objective outlines/rings are static so they NEVER strobe/flicker at 12 Hz!)
     local now = os.clock() or 0
-    local hasAnim = (OM.CharDB and OM.CharDB.waypoint ~= nil)
+    local pingActive = (OM.Nav and OM.Nav.IsPingActive and OM.Nav.IsPingActive(now)) or false
+    local hasAnim = pingActive
+        or (OM.CharDB and OM.CharDB.waypoint ~= nil)
         or (OM.DB and OM.DB.showTransports and WM.view.zoom <= 1.25)
-        or (OM.DB and OM.DB.showQuests and OM.Quests and OM.Quests.markers and #OM.Quests.markers > 0)
         or (OM.Flights and OM.Flights.activeRoute ~= nil)
-    if hasAnim and (now - (WM._lastAnimTs or 0)) >= 0.08 then
+    local animInterval = pingActive and 0.04 or 0.08
+    if hasAnim and (now - (WM._lastAnimTs or 0)) >= animInterval then
         WM._lastAnimTs = now
         WM.overlayDirty = true
     end
@@ -633,7 +667,7 @@ function WM.Tick(dt)
 
     if WM.overlayDirty and OM.Addon.wndOverlay then
         WM.overlayDirty = false
-        OM.Stitch.RenderOverlay(OM.Addon.wndOverlay, WM.view)
+        OM.Stitch.RenderOverlay(OM.Addon.wndOverlay, WM.view, OM.Addon.wndPlayer)
     end
 
     if OM.Debug and OM.Debug.enabled then

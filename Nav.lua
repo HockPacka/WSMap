@@ -10,6 +10,22 @@ local Nav = {}
 OM.Nav = Nav
 
 Nav.lastPlayerLoc = nil
+Nav.pingStartTs = -999
+Nav.pingDuration = 2.4
+
+function Nav.TriggerPing(duration)
+    Nav.pingStartTs = os.clock() or 0
+    Nav.pingDuration = duration or 2.4
+    if OM.WorldMap and OM.WorldMap.RequestOverlay then
+        OM.WorldMap.RequestOverlay()
+    end
+end
+
+function Nav.IsPingActive(now)
+    now = now or os.clock() or 0
+    local dt = now - (Nav.pingStartTs or -999)
+    return dt >= 0 and dt < (Nav.pingDuration or 2.4)
+end
 
 function Nav.UpdatePlayer()
     local loc = OM.Stitch.GetCurrentPlayerLocation()
@@ -39,6 +55,7 @@ function Nav.FindMe(bInstant)
             OM.WorldMap.GlideTo(loc.cx, loc.cy, targetZoom)
         end
     end
+    Nav.TriggerPing(2.4)
     if not bInstant and OM.Addon and OM.Addon.SetStatusText then
         OM.Addon:SetStatusText("Follow Player: ON (drag map to stop)")
     end

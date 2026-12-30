@@ -148,37 +148,88 @@ function Dungeons.Render()
 
     -- Draw internal POIs (boss rooms, wing doors, landmarks) from MapZonePOI.csv!
     local z = Dungeons.currentZoneId and OM.Stitch.zoneById[Dungeons.currentZoneId]
+    Dungeons._bossHits = {}
+    local bossNames = {}
+    local bossPins = (z and OM.Data and OM.Data.BossPins and OM.Data.BossPins[z.id]) or nil
+    if bossPins then
+        for i = 1, #bossPins do
+            bossNames[string.lower(bossPins[i].en)] = true
+        end
+    end
     if z and z.iwx1 and z.iwx0 and (z.iwx1 - z.iwx0) > 1 and OM.Data and OM.Data.POIs then
         local pois = OM.Data.POIs
         for i = 1, #pois do
             local p = pois[i]
             if p.z == z.id and p.x and p.y then
-                local ux = (p.x - z.iwx0) / (z.iwx1 - z.iwx0)
-                local uz = (p.y - z.iwz0) / (z.iwz1 - z.iwz0)
-                if ux >= -0.05 and ux <= 1.05 and uz >= -0.05 and uz <= 1.05 then
-                    local px = x0 + ux * side
-                    local py = y0 + uz * side
-                    local nm = OM.LocName(p)
-                    canvas:AddPixie({
-                        strSprite = "CRB_MinimapSprites:sprMM_POI",
-                        loc = { fPoints = { 0, 0, 0, 0 }, nOffsets = { px - 7, py - 7, px + 7, py + 7 } },
-                        cr = "eeffe066",
-                    })
-                    canvas:AddPixie({
-                        strText = nm,
-                        strFont = "CRB_InterfaceSmall_B",
-                        loc = { fPoints = { 0, 0, 0, 0 }, nOffsets = { px - 95 + 1, py + 7 + 1, px + 95 + 1, py + 23 + 1 } },
-                        crText = "ee000810",
-                        flagsText = { DT_CENTER = true, DT_VCENTER = true, DT_SINGLELINE = true },
-                    })
-                    canvas:AddPixie({
-                        strText = nm,
-                        strFont = "CRB_InterfaceSmall_B",
-                        loc = { fPoints = { 0, 0, 0, 0 }, nOffsets = { px - 95, py + 7, px + 95, py + 23 } },
-                        crText = "fffff2c8",
-                        flagsText = { DT_CENTER = true, DT_VCENTER = true, DT_SINGLELINE = true },
-                    })
+                local pnm = OM.LocName(p)
+                if not bossNames[string.lower(pnm or "")] then
+                    local ux = (p.x - z.iwx0) / (z.iwx1 - z.iwx0)
+                    local uz = (p.y - z.iwz0) / (z.iwz1 - z.iwz0)
+                    if ux >= -0.05 and ux <= 1.05 and uz >= -0.05 and uz <= 1.05 then
+                        local px = x0 + ux * side
+                        local py = y0 + uz * side
+                        canvas:AddPixie({
+                            strSprite = "CRB_MinimapSprites:sprMM_POI",
+                            loc = { fPoints = { 0, 0, 0, 0 }, nOffsets = { px - 7, py - 7, px + 7, py + 7 } },
+                            cr = "eeffe066",
+                        })
+                        canvas:AddPixie({
+                            strText = pnm,
+                            strFont = "CRB_InterfaceSmall_B",
+                            loc = { fPoints = { 0, 0, 0, 0 }, nOffsets = { px - 95 + 1, py + 7 + 1, px + 95 + 1, py + 23 + 1 } },
+                            crText = "ee000810",
+                            flagsText = { DT_CENTER = true, DT_VCENTER = true, DT_SINGLELINE = true },
+                        })
+                        canvas:AddPixie({
+                            strText = pnm,
+                            strFont = "CRB_InterfaceSmall_B",
+                            loc = { fPoints = { 0, 0, 0, 0 }, nOffsets = { px - 95, py + 7, px + 95, py + 23 } },
+                            crText = "fffff2c8",
+                            flagsText = { DT_CENTER = true, DT_VCENTER = true, DT_SINGLELINE = true },
+                        })
+                    end
                 end
+            end
+        end
+    end
+
+    -- Draw EXACT Boss Icons (clickable to open Boss Loot Table!) on Dungeon & Raid maps!
+    if z and bossPins and z.iwx1 and z.iwx0 and (z.iwx1 - z.iwx0) > 1 then
+        for i = 1, #bossPins do
+            local bp = bossPins[i]
+            local ux = (bp.x - z.iwx0) / (z.iwx1 - z.iwx0)
+            local uz = (bp.y - z.iwz0) / (z.iwz1 - z.iwz0)
+            if ux >= -0.08 and ux <= 1.08 and uz >= -0.08 and uz <= 1.08 then
+                local px = x0 + ux * side
+                local py = y0 + uz * side
+                local bsz = 14
+                canvas:AddPixie({
+                    strSprite = "CRB_MegamapSprites:sprMap_PlayerPulse",
+                    loc = { fPoints = { 0, 0, 0, 0 }, nOffsets = { px - 18, py - 18, px + 18, py + 18 } },
+                    cr = "88ff4455",
+                })
+                canvas:AddPixie({
+                    strSprite = "CRB_MinimapSprites:sprMM_TargetCreature",
+                    loc = { fPoints = { 0, 0, 0, 0 }, nOffsets = { px - bsz, py - bsz, px + bsz, py + bsz } },
+                    cr = "ffff5c6c",
+                })
+                canvas:AddPixie({
+                    strText = bp.en,
+                    strFont = "CRB_InterfaceSmall_BB",
+                    loc = { fPoints = { 0, 0, 0, 0 }, nOffsets = { px - 110 + 1, py + 12 + 1, px + 110 + 1, py + 28 + 1 } },
+                    crText = "ff00060c",
+                    flagsText = { DT_CENTER = true, DT_VCENTER = true, DT_SINGLELINE = true },
+                })
+                canvas:AddPixie({
+                    strText = bp.en,
+                    strFont = "CRB_InterfaceSmall_BB",
+                    loc = { fPoints = { 0, 0, 0, 0 }, nOffsets = { px - 110, py + 12, px + 110, py + 28 } },
+                    crText = "ffffc857",
+                    flagsText = { DT_CENTER = true, DT_VCENTER = true, DT_SINGLELINE = true },
+                })
+                Dungeons._bossHits[#Dungeons._bossHits + 1] = {
+                    x = px, y = py, r = 20, inst = bp.inst, bid = bp.bid,
+                }
             end
         end
     end
@@ -288,10 +339,17 @@ function Dungeons._Open(zoneId, folder, title, sub, bCenterOnPlayer, floors)
     if OM.Addon.wndCodeBox and OM.Addon.wndCodeBox:IsShown() then OM.Addon.wndCodeBox:ToFront() end
     if OM.Addon.wndPinEditor and OM.Addon.wndPinEditor:IsShown() then OM.Addon.wndPinEditor:ToFront() end
     if OM.Addon.wndSettingsSub and OM.Addon.wndSettingsSub:IsShown() then OM.Addon.wndSettingsSub:ToFront() end
+    if OM.Addon.wndInstances and OM.Addon.wndInstances:IsShown() then OM.Addon.wndInstances:ToFront() end
+    if OM.Addon.wndPrequests and OM.Addon.wndPrequests:IsShown() then OM.Addon.wndPrequests:ToFront() end
+    if OM.Addon.wndProgress and OM.Addon.wndProgress:IsShown() then OM.Addon.wndProgress:ToFront() end
     local rail = OM.Addon.wndMain and OM.Addon.wndMain:FindChild("EdgeRail")
     if rail then rail:ToFront() end
     local bm = OM.Addon.wndMain and OM.Addon.wndMain:FindChild("BtnMenu")
     if bm then bm:ToFront() end
+    for _, bn in ipairs({ "BtnInstancesBack", "BtnInstances", "BtnPrequestsBack", "BtnPrequests", "BtnProgressBack", "BtnProgress" }) do
+        local bw = OM.Addon.wndMain and OM.Addon.wndMain:FindChild(bn)
+        if bw then bw:ToFront() end
+    end
 
     OM.Fire("INTERIOR_CHANGED", true, zoneId)
 end

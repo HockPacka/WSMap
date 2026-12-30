@@ -46,7 +46,7 @@ function Addon:OnLoad()
     Apollo.RegisterEventHandler("QuestObjectiveUpdated", "OnQuestOrLevelChanged", self)
     Apollo.RegisterEventHandler("EpisodeStateChanged", "OnQuestOrLevelChanged", self)
     Apollo.RegisterEventHandler("PlayerLevelChange", "OnQuestOrLevelChanged", self)
-    Apollo.RegisterEventHandler("DatacubeUpdated", "OnCollectibleChanged", self)
+    Apollo.RegisterEventHandler("DatacubeUpdated", "OnDatacubeUpdated", self)
     Apollo.RegisterEventHandler("ChallengeCompleted", "OnCollectibleChanged", self)
     Apollo.RegisterEventHandler("ChallengeTierAchieved", "OnCollectibleChanged", self)
 
@@ -79,6 +79,7 @@ function Addon:OnDocumentReady()
         self.wndCanvas = self.wndMain:FindChild("MapCanvas")
         self.wndOverlay = self.wndMain:FindChild("OverlayLayer")
         self.wndMarkers = self.wndMain:FindChild("MarkerLayer")
+        self.wndPlayer = self.wndMain:FindChild("PlayerLayer")
         self.wndCoords = self.wndMain:FindChild("CoordsLabel")
         self.wndStatus = self.wndMain:FindChild("StatusLabel")
         self.wndMenu = self.wndMain:FindChild("MenuDrawer")
@@ -88,6 +89,8 @@ function Addon:OnDocumentReady()
         self.wndPinList = self.wndMain:FindChild("PinListWindow")
         self.wndSettingsSub = self.wndMain:FindChild("SettingsSubWindow")
         self.wndProgress = self.wndMain:FindChild("ProgressWindow")
+        self.wndPrequests = self.wndMain:FindChild("PrequestsWindow")
+        self.wndInstances = self.wndMain:FindChild("InstancesWindow")
         self.wndCodeBox = self.wndMain:FindChild("CodeBox")
         self.wndNews = self.wndMain:FindChild("NewsWindow")
         self.wndDebug = self.wndMain:FindChild("DebugOverlay")
@@ -502,6 +505,9 @@ function Addon:OpenMap()
     end
     if self.tPollTimer then self.tPollTimer:Start() end
     OM.Nav.UpdatePlayer()
+    if OM.Nav and OM.Nav.TriggerPing then
+        OM.Nav.TriggerPing(1.8)
+    end
     OM.Quests.Refresh(true)
     OM.WorldMap.UpdateViewportSize()
 
@@ -920,8 +926,22 @@ function Addon:OnInteriorCanvasMove(wndHandler, wndControl, x, y)
     return false
 end
 
-function Addon:OnInteriorCanvasUp()
-    if OM.Dungeons then OM.Dungeons.dragging = false end
+function Addon:OnInteriorCanvasUp(wndHandler, wndControl, eMouseButton, x, y)
+    if OM.Dungeons then
+        local moved = math.abs((x or 0) - (OM.Dungeons.dragStartX or 0)) + math.abs((y or 0) - (OM.Dungeons.dragStartY or 0))
+        local wasDrag = OM.Dungeons.dragging
+        OM.Dungeons.dragging = false
+        if wasDrag and moved < 8 and OM.Dungeons._bossHits and OM.BossLoot then
+            for i = 1, #OM.Dungeons._bossHits do
+                local bh = OM.Dungeons._bossHits[i]
+                local dx, dy = (x or 0) - bh.x, (y or 0) - bh.y
+                if (dx * dx + dy * dy) <= (bh.r * bh.r) then
+                    OM.BossLoot.OpenBoss(bh.inst, bh.bid)
+                    return true
+                end
+            end
+        end
+    end
     return false
 end
 
@@ -1222,20 +1242,208 @@ end
 function Addon:OnProgressClose()
     if OM.Progress then OM.Progress.Close() end
 end
+function Addon:OnProgressTab(wndHandler, wndControl)
+    local nm = wndControl and wndControl:GetName() or ""
+    if string.sub(nm, 1, 5) == "PTab_" and OM.Progress then
+        OM.Progress.SetTab(string.sub(nm, 6))
+    end
+end
+function Addon:OnProgressCardClick(wndHandler, wndControl)
+    local d = wndControl and wndControl:GetData()
+    if not d or not OM.Progress then return end
+    if type(d) == "table" then
+        OM.Progress.SelectZone(d.zoneId, d.cat)
+    else
+        OM.Progress.SelectZone(d)
+    end
+end
+function Addon:OnProgressBack()
+    if OM.Progress then OM.Progress.BackToGrid() end
+end
+function Addon:OnProgressCurZone()
+    if OM.Progress then OM.Progress.OpenCurrentZone() end
+end
+function Addon:OnProgressOpenMap()
+    if OM.Progress then OM.Progress.OpenSelectedZoneMap() end
+end
+function Addon:OnProgressCatSelect(wndHandler, wndControl)
+    local cat = wndControl and wndControl:GetData()
+    if cat and OM.Progress then OM.Progress.SelectCategory(cat) end
+end
+function Addon:OnProgressItemClick(wndHandler, wndControl)
+    local idx = wndControl and wndControl:GetData()
+    if idx and OM.Progress then OM.Progress.OnItemClick(idx) end
+end
+function Addon:OnProgressGridWheel(wndHandler, wndControl, x, y, fScrollAmount)
+    local delta = tonumber(fScrollAmount) or 0
+    if delta == 0 then return true end
+    local body = self.wndProgress and self.wndProgress:FindChild("ProgressGridPane")
+    if not body or not body:IsShown() then return true end
+    body:SetVScrollPos(OM.Clamp((body:GetVScrollPos() or 0) - delta * 64, 0, body:GetVScrollRange() or 0))
+    return true
+end
+function Addon:OnProgressCatWheel(wndHandler, wndControl, x, y, fScrollAmount)
+    local delta = tonumber(fScrollAmount) or 0
+    if delta == 0 then return true end
+    local body = self.wndProgress and self.wndProgress:FindChild("ProgressCatList")
+    if not body then return true end
+    body:SetVScrollPos(OM.Clamp((body:GetVScrollPos() or 0) - delta * 52, 0, body:GetVScrollRange() or 0))
+    return true
+end
+function Addon:OnProgressItemWheel(wndHandler, wndControl, x, y, fScrollAmount)
+    local delta = tonumber(fScrollAmount) or 0
+    if delta == 0 then return true end
+    local body = self.wndProgress and self.wndProgress:FindChild("ProgressItemList")
+    if not body then return true end
+    body:SetVScrollPos(OM.Clamp((body:GetVScrollPos() or 0) - delta * 52, 0, body:GetVScrollRange() or 0))
+    return true
+end
 function Addon:OnProgressScopeToggle()
-    if OM.Progress then OM.Progress.ToggleScope() end
+    if OM.Progress then OM.Progress.OpenCurrentZone() end
 end
 function Addon:OnProgressHideDoneToggle()
     if OM.Progress then OM.Progress.ToggleHideDone() end
 end
+function Addon:OnBtnInstances()
+    if OM.BossLoot then OM.BossLoot.Toggle() end
+end
+function Addon:OnInstancesClose()
+    if OM.BossLoot then OM.BossLoot.Close() end
+end
+function Addon:OnJournalTab(wndHandler, wndControl)
+    local nm = wndControl and wndControl:GetName() or ""
+    if string.sub(nm, 1, 5) == "JTab_" and OM.BossLoot then
+        OM.BossLoot.SetTab(string.sub(nm, 6))
+    end
+end
+function Addon:OnJournalMode(wndHandler, wndControl)
+    local nm = wndControl and wndControl:GetName() or ""
+    if string.sub(nm, 1, 6) == "JMode_" and OM.BossLoot then
+        OM.BossLoot.SetMode(string.sub(nm, 7))
+    end
+end
+function Addon:OnJournalCardClick(wndHandler, wndControl)
+    local key = wndControl and wndControl:GetData()
+    if key and OM.BossLoot then OM.BossLoot.SelectInstance(key) end
+end
+function Addon:OnJournalBack()
+    if OM.BossLoot then OM.BossLoot.BackToGrid() end
+end
+function Addon:OnJournalBossClick(wndHandler, wndControl)
+    local bid = wndControl and wndControl:GetData()
+    if bid and OM.BossLoot then OM.BossLoot.SelectBoss(bid) end
+end
+function Addon:OnJournalLootClick(wndHandler, wndControl)
+    local idx = wndControl and wndControl:GetData()
+    if idx and OM.BossLoot then OM.BossLoot.OnLootClick(idx) end
+end
+function Addon:OnJournalLootTooltip(wndHandler, wndControl)
+    local idx = wndControl and wndControl:GetData()
+    if idx and OM.BossLoot then OM.BossLoot.ShowLootTooltip(wndControl, idx) end
+end
+function Addon:OnJournalOpenMap()
+    if OM.BossLoot then OM.BossLoot.OpenSelectedMap() end
+end
+function Addon:OnJournalEntrance()
+    if OM.BossLoot then OM.BossLoot.WaypointToEntrance() end
+end
+function Addon:OnJournalToggleKilled()
+    if OM.BossLoot then OM.BossLoot.ToggleSelectedBossKilled() end
+end
+function Addon:OnJournalLocateBoss()
+    if OM.BossLoot then OM.BossLoot.LocateSelectedBoss() end
+end
+function Addon:OnJournalBossWheel(wndHandler, wndControl, x, y, fScrollAmount)
+    local delta = tonumber(fScrollAmount) or 0
+    if delta == 0 then return true end
+    local body = self.wndInstances and self.wndInstances:FindChild("JournalBossList")
+    if not body then return true end
+    body:SetVScrollPos(OM.Clamp((body:GetVScrollPos() or 0) - delta * 52, 0, body:GetVScrollRange() or 0))
+    return true
+end
+function Addon:OnJournalLootWheel(wndHandler, wndControl, x, y, fScrollAmount)
+    local delta = tonumber(fScrollAmount) or 0
+    if delta == 0 then return true end
+    local body = self.wndInstances and self.wndInstances:FindChild("JournalLootList")
+    if not body then return true end
+    body:SetVScrollPos(OM.Clamp((body:GetVScrollPos() or 0) - delta * 52, 0, body:GetVScrollRange() or 0))
+    return true
+end
+function Addon:OnInstancesWheel(wndHandler, wndControl, x, y, fScrollAmount)
+    local delta = tonumber(fScrollAmount) or 0
+    if delta == 0 then return true end
+    local body = self.wndInstances and self.wndInstances:FindChild("JournalGridPane")
+    if not body or not body:IsShown() then return true end
+    local pos = body:GetVScrollPos() or 0
+    local maxPos = body:GetVScrollRange() or 0
+    body:SetVScrollPos(OM.Clamp(pos - delta * 64, 0, maxPos))
+    return true
+end
+function Addon:OnBtnPrequests()
+    if OM.Prequests then OM.Prequests.Toggle() end
+end
+function Addon:OnProgressSearchChanged(wndHandler, wndControl)
+    if OM.Progress and OM.Progress.SetSearch then
+        OM.Progress.SetSearch(wndControl and wndControl:GetText() or "")
+    end
+end
+function Addon:OnJournalSearchChanged(wndHandler, wndControl)
+    if OM.BossLoot and OM.BossLoot.SetSearch then
+        OM.BossLoot.SetSearch(wndControl and wndControl:GetText() or "")
+    end
+end
+function Addon:OnPrequestsClose()
+    if OM.Prequests then OM.Prequests.Close() end
+end
+function Addon:OnPrequestsTab(wndHandler, wndControl)
+    local nm = wndControl and wndControl:GetName() or ""
+    if string.sub(nm, 1, 6) == "PQTab_" and OM.Prequests then
+        OM.Prequests.SetTab(string.sub(nm, 7))
+    end
+end
+function Addon:OnPrequestsHideDone()
+    if OM.Prequests then OM.Prequests.ToggleHideDone() end
+end
+function Addon:OnPrequestsLocateClick(wndHandler, wndControl)
+    local idx = wndControl and wndControl:GetData()
+    if idx and OM.Prequests then OM.Prequests.OnNodeClick(idx) end
+end
+function Addon:OnPrequestsJournalClick(wndHandler, wndControl)
+    local ik = wndControl and wndControl:GetData()
+    if ik and OM.Prequests then OM.Prequests.OpenInBossJournal(ik) end
+end
+function Addon:OnPrequestsWheel(wndHandler, wndControl, x, y, fScrollAmount)
+    local delta = tonumber(fScrollAmount) or 0
+    if delta == 0 then return true end
+    local body = self.wndPrequests and self.wndPrequests:FindChild("PrequestsBody")
+    if not body then return true end
+    local pos = body:GetVScrollPos() or 0
+    local maxPos = body:GetVScrollRange() or 0
+    body:SetVScrollPos(OM.Clamp(pos - delta * 52, 0, maxPos))
+    return true
+end
 function Addon:OnProgressCatClick(wndHandler, wndControl)
     local cat = wndControl and wndControl:GetData()
-    if cat and OM.Progress then OM.Progress.ToggleCategory(cat) end
+    if not cat then return end
+    if type(cat) == "string" and string.sub(cat, 1, 3) == "bl_" then
+        if OM.BossLoot then OM.BossLoot.ToggleInst(string.sub(cat, 4)) end
+        return
+    end
+    if type(cat) == "string" and string.sub(cat, 1, 3) == "pq_" then
+        if OM.Prequests then OM.Prequests.ToggleCategory(string.sub(cat, 4)) end
+        return
+    end
+    if OM.Progress then OM.Progress.ToggleCategory(cat) end
 end
 function Addon:OnProgressWheel(wndHandler, wndControl, x, y, fScrollAmount)
     local delta = tonumber(fScrollAmount) or 0
     if delta == 0 then return true end
-    local body = self.wndProgress and self.wndProgress:FindChild("ProgressBody")
+    local body = nil
+    if self.wndPrequests and self.wndPrequests:IsShown() then
+        body = self.wndPrequests:FindChild("PrequestsBody")
+    else
+        body = self.wndProgress and self.wndProgress:FindChild("ProgressBody")
+    end
     if not body then return true end
     local pos = body:GetVScrollPos() or 0
     local maxPos = body:GetVScrollRange() or 0
@@ -1258,19 +1466,33 @@ function Addon:OnQuestOrLevelChanged(queQuest, eState)
     end
 end
 
+function Addon:OnDatacubeUpdated()
+    if OM.Sync and OM.Sync.RecordNearbyDatacubeSpot then
+        OM.Sync.RecordNearbyDatacubeSpot()
+    end
+    self:OnCollectibleChanged()
+end
+
 function Addon:OnCollectibleChanged()
     if OM.Sync and OM.Sync.Invalidate then
         OM.Sync.Invalidate()
     end
     if self.wndMain and self.wndMain:IsShown() then
         if OM.Progress and OM.Progress.isOpen then OM.Progress.Refresh() end
+        if OM.Prequests and OM.Prequests.isOpen then OM.Prequests.Refresh() end
         if OM.WorldMap and OM.WorldMap.RequestRender then OM.WorldMap.RequestRender() end
     end
 end
 
 function Addon:OnProgressZoneClick(wndHandler, wndControl)
     local d = wndControl and wndControl:GetData()
-    if type(d) == "string" and string.sub(d, 1, 5) == "node_" then
+    if type(d) == "string" and string.sub(d, 1, 7) == "blnode_" then
+        local idx = tonumber(string.sub(d, 8))
+        if idx and OM.BossLoot then OM.BossLoot.OnNodeClick(idx) end
+    elseif type(d) == "string" and string.sub(d, 1, 7) == "pqnode_" then
+        local idx = tonumber(string.sub(d, 8))
+        if idx and OM.Prequests then OM.Prequests.OnNodeClick(idx) end
+    elseif type(d) == "string" and string.sub(d, 1, 5) == "node_" then
         local idx = tonumber(string.sub(d, 6))
         if idx and OM.Progress then OM.Progress.OnNodeClick(idx) end
     elseif d and OM.Progress then
